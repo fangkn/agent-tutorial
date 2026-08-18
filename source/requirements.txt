@@ -1,0 +1,4 @@
+# DeepSeek 鉴权与调用 Demo 所需依赖
+# （llm-api-playground 服务端为零依赖，仅用标准库，无需安装任何包）
+openai>=1.0.0
+requests>=2.28.0

@@ -1,0 +1,8 @@
+
+
+.workbuddy
+.vscode/
+.env
+source/__pycache__/
+source/.venv/
+
