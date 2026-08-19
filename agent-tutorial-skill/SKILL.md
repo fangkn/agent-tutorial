@@ -61,12 +61,13 @@ description: 维护和修改 `agent-learning.html` 及 Agent Learning 初学者�
 
 ### 学习要点模块
 
-- 章节页和小节页顶部的导读模块统一叫「学习要点」，不要再使用「本节学习方式」「使用方法」等旧名称。
+- 章节页和小节页顶部的导读模块统一叫「学习要点」。
 - 学习要点的内容必须根据该章 / 该节自身的内容整理，禁止写通用学习方法文案（如「先读核心知识，再做练习」这类放之四海皆准的话）：
   - 小节页：该节的一句话摘要（`summary`）+ 核心要点列表（`points`）。
   - 章节页：本章各节编号 + 标题 + 一句话摘要的清单。
 - 排版：「学习要点：」标签独占一行（`.guide>b{display:block}`），下方内容用无序列表呈现——小节页把 `summary` 作为首条要点、后接 `points` 各条；章节页为各节清单。
 - 小节正文不再单独渲染「核心知识」区块（其 `points` 已由顶部「学习要点」完整展示，两者重复）；正文里只保留 `初学者先这样理解 / 详细讲解 / 示例 / 实战经验 / 动手练习 / 常见坑 / 验收标准` 等不重复的内容。精简型小节的正文为「代码（若有）+ 支撑模块网格」。
+ - 核心知识要讲清楚这个小节最核心的知识点，不要一带而过，要清晰，简洁。读书是 AI 初学者，要讲清楚每个知识点。
 - 实现位置：内容数据在 bundleData 的 `agent-learning-content.js`（`L(id,title,summary,points,practice,pitfalls,acceptance,code)`），渲染逻辑在 `agent-learning-renderer.js` 的 `guideHtml`，样式为 `agent-learning-base.css` 的 `.guide .guide-points`。
 - 新增或改写小节时，必须为每节填写有信息量的 `summary` 和 `points`——学习要点模块直接依赖这两个字段，它们就是该节的"知识摘要"。
 

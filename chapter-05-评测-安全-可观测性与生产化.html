@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3359,6 +3359,186 @@ body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .sum
 @media (min-width:761px) { body.warm-sage.report-doc .shell { width:min(2240px,100%); grid-template-columns:minmax(0,1fr) clamp(196px,20vw,230px); column-gap:clamp(16px,2vw,36px); padding:clamp(16px,2vw,36px) clamp(16px,2vw,36px) 96px; } body.warm-sage.report-doc .toc { grid-column:2; grid-row:3; position:sticky; top:100px; margin:0; padding:3px 0 12px 18px; border:0; border-left:1px solid var(--report-line); border-radius:0; background:transparent; } body.warm-sage.report-doc main, body.warm-sage.report-doc .lesson-pagination { grid-column:1; grid-row:3; width:min(1680px,100%); max-width:1680px; } body.warm-sage.report-doc.stage-index-page .toc, body.warm-sage.report-doc.stage-index-page main { grid-row:3; } body.warm-sage.report-doc.single-lesson-page .toc, body.warm-sage.report-doc.single-lesson-page main, body.warm-sage.report-doc.single-lesson-page .lesson-pagination { grid-row:4; } }
 @media (max-width:760px) { body.warm-sage.report-doc .shell { grid-template-columns:minmax(0,1fr); width:100%; padding:16px 16px 72px; } body.warm-sage.report-doc .toc { display:none; } body.warm-sage.report-doc .stage-status { position:static; margin-top:14px; } body.warm-sage.report-doc .lesson-status-badge { top:16px; right:14px; min-height:27px; padding:4px 7px; font-size:.65rem; } body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .summary { padding-right:92px; } }
 </style>
+<!-- Keep the learning guide and references in the content column; the directory owns the right rail. -->
+<style data-column-layout-fix>
+@media (min-width: 761px) {
+  body.warm-sage.report-doc .shell > .guide,
+  body.warm-sage.report-doc .shell > .refs,
+  body.warm-sage.report-doc .shell > .chapter-references {
+    grid-column: 1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<style data-chapter-topbar>
+body.warm-sage.report-doc .report-topbar-inner {
+  display: grid;
+  grid-template-columns: 76px minmax(290px, 1fr) minmax(520px, 1.45fr);
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  max-width: none;
+  min-height: 96px;
+  padding: 12px 28px;
+}
+body.warm-sage.report-doc .report-brand {
+  display: grid;
+  width: 76px;
+  height: 72px;
+  place-items: center;
+  border-right: 1px solid var(--report-line);
+}
+body.warm-sage.report-doc .report-brand-mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  font-size: .92rem;
+}
+body.warm-sage.report-doc .report-brand-copy { display: none; }
+body.warm-sage.report-doc .report-topbar-info {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  line-height: 1.12;
+}
+body.warm-sage.report-doc .report-topbar-kicker {
+  color: var(--report-brand);
+  font: 850 .68rem ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+body.warm-sage.report-doc .report-topbar-title {
+  overflow: hidden;
+  color: var(--report-text);
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  font-weight: 820;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.warm-sage.report-doc .report-topbar-description {
+  overflow: hidden;
+  margin: 0;
+  color: var(--report-muted);
+  font-size: .78rem;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.warm-sage.report-doc .report-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+body.warm-sage.report-doc .report-page-picker,
+body.warm-sage.report-doc .report-top-search {
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--report-line);
+  border-radius: 13px;
+  background: var(--report-surface);
+  color: var(--report-text);
+}
+body.warm-sage.report-doc .report-page-picker {
+  flex: 1 1 430px;
+  padding: 0 38px 0 14px;
+}
+body.warm-sage.report-doc .report-top-search {
+  flex: 0 1 270px;
+  width: 100%;
+  padding: 0 14px;
+}
+body.warm-sage.report-doc .report-page-picker:focus-visible,
+body.warm-sage.report-doc .report-top-search:focus-visible,
+body.warm-sage.report-doc .report-theme-toggle:focus-visible,
+body.warm-sage.report-doc .report-print:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--report-brand) 32%, transparent);
+  outline-offset: 2px;
+}
+body.warm-sage.report-doc .report-topbar-actions .report-theme-toggle,
+body.warm-sage.report-doc .report-print {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--report-line);
+  border-radius: 13px;
+  background: var(--report-surface);
+  color: var(--report-text);
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body.warm-sage.report-doc .report-topbar-actions .report-theme-toggle:hover,
+body.warm-sage.report-doc .report-print:hover {
+  border-color: color-mix(in srgb, var(--report-brand) 48%, var(--report-line));
+  background: var(--report-brand-soft);
+}
+body.warm-sage.report-doc .report-print::before {
+  margin-right: 6px;
+  content: "⎙";
+}
+html[data-theme="dark"] body.warm-sage.report-doc .report-topbar,
+html[data-theme="dark"] body.warm-sage.report-doc .report-page-picker,
+html[data-theme="dark"] body.warm-sage.report-doc .report-top-search,
+html[data-theme="dark"] body.warm-sage.report-doc .report-theme-toggle,
+html[data-theme="dark"] body.warm-sage.report-doc .report-print {
+  background: #18221b;
+}
+@media (max-width: 1120px) {
+  body.warm-sage.report-doc .report-topbar-inner {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px 16px;
+    min-height: 0;
+    padding: 12px 18px;
+  }
+  body.warm-sage.report-doc .report-brand {
+    width: 64px;
+    height: 58px;
+  }
+  body.warm-sage.report-doc .report-topbar-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  body.warm-sage.report-doc .report-topbar-inner {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 10px 14px;
+  }
+  body.warm-sage.report-doc .report-brand {
+    width: 52px;
+    height: 52px;
+  }
+  body.warm-sage.report-doc .report-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: .78rem;
+  }
+  body.warm-sage.report-doc .report-topbar-kicker { font-size: .56rem; }
+  body.warm-sage.report-doc .report-topbar-title { font-size: 1rem; }
+  body.warm-sage.report-doc .report-topbar-description { display: none; }
+  body.warm-sage.report-doc .report-topbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  body.warm-sage.report-doc .report-page-picker,
+  body.warm-sage.report-doc .report-top-search {
+    width: 100%;
+    min-width: 0;
+  }
+  body.warm-sage.report-doc .report-page-picker { grid-column: 1 / -1; }
+  body.warm-sage.report-doc .report-topbar-actions .report-theme-toggle,
+  body.warm-sage.report-doc .report-print { width: 100%; }
+}
+</style>
 </head>
 <body class="warm-sage">
   <a class="skip-link" href="#knowledge-root">跳到章节内容</a>
@@ -5378,7 +5558,7 @@ for variant in variants:
       : '概念 → 实践 → 常见坑 → 验收';
   const guideHtml = currentLesson
     ? `<ul class="guide-points"><li>${currentLesson.summary}</li>${(currentLesson.points || []).map(item => `<li>${item}</li>`).join('')}</ul>`
-    : `本章共 ${stage.lessons.length} 节，各节要点如下：<ol class="guide-points">${stage.lessons.map((item,index) => `<li><b>${String(index + 1).padStart(2,'0')}</b> ${item.title}——${item.summary}</li>`).join('')}</ol>`;
+    : `<ul class="guide-points">${stage.lessons.map((item,index) => `<li><b>${String(index + 1).padStart(2,'0')} · ${item.title}</b>：${item.summary}</li>`).join('')}</ul>`;
 
   const toc = stage.lessons.map((item,index) =>
     `<li><a href="${esc(lessonHref(stageNo,item))}" title="${esc(item.title)}"><span class="toc-status" data-toc-status="${esc(item.id)}" data-status="0">未</span><span class="num">${String(index + 1).padStart(2,'0')}</span><span class="toc-label">${item.title}</span></a></li>`
@@ -5764,7 +5944,7 @@ for variant in variants:
       </li>`).join('');
     root.innerHTML = `
       ${hero}
-      <div class="guide"><b>本章学习方式：</b>每个小节都是独立 HTML 页面。建议按顺序学习，完成动手练习，并依据验收标准决定是否回到主清单更新进度。</div>
+      <div class="guide"><b>学习要点：</b>${guideHtml}</div>
       <nav class="toc document-toc chapter-toc" aria-label="本章小节目录">
         <div class="toc-rail-head"><div><span class="toc-kicker">CHAPTER</span><h2>本章小节</h2></div><span class="toc-count">${stage.lessons.length} 节</span></div>
         <ol class="toc-list">${toc}</ol>
@@ -6078,7 +6258,7 @@ for variant in variants:
   brand.className = `${brand.className} report-brand`.trim();
   brand.setAttribute('aria-label', '返回 Agent Learning 学习总览');
   brand.innerHTML = `
-    <span class="report-brand-mark" aria-hidden="true">AL</span>
+    <span class="report-brand-mark" aria-hidden="true">KN</span>
     <span class="report-brand-copy"><strong>Agent Learning</strong><small>2026 · 开发教程</small></span>`;
 
   let actions = inner.querySelector('.report-topbar-actions');
@@ -6126,8 +6306,7 @@ for variant in variants:
     try { localStorage.setItem(storageKey, value); }
     catch(error) { /* Storage may be unavailable in local previews. */ }
   };
-  const preferredTheme = readStoredTheme()
-    || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const preferredTheme = readStoredTheme() || 'dark';
   const applyTheme = theme => {
     const normalized = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.dataset.theme = normalized;
@@ -6158,6 +6337,84 @@ for variant in variants:
   window.addEventListener('scroll', requestProgress, { passive: true });
   window.addEventListener('resize', requestProgress);
   updateProgress();
+})();
+</script>
+<script data-chapter-topbar-enhancement>
+(function(){
+  const body = document.body;
+  const inner = body && body.querySelector(':scope > .report-topbar .report-topbar-inner');
+  if(!inner) return;
+
+  const stageNo = Number(window.AGENT_KNOWLEDGE_STAGE) || 0;
+  const stage = window.AGENT_KNOWLEDGE && window.AGENT_KNOWLEDGE.stages
+    ? window.AGENT_KNOWLEDGE.stages[stageNo]
+    : null;
+  const pages = [
+    ['agent-tutorial.html#page=agent-learning-plan.html', '001 · Agent 开发学习计划 · 知识点清单'],
+    ['chapter-00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
+    ['chapter-01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
+    ['chapter-02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
+    ['chapter-03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
+    ['chapter-04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
+    ['chapter-05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
+    ['chapter-06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
+  ];
+  const brand = inner.querySelector('.report-brand');
+  const actions = inner.querySelector('.report-topbar-actions');
+  if(!brand || !actions) return;
+
+  brand.innerHTML = '<span class="report-brand-mark" aria-hidden="true">KN</span>';
+  let info = inner.querySelector('.report-topbar-info');
+  if(!info){
+    info = document.createElement('div');
+    info.className = 'report-topbar-info';
+    inner.insertBefore(info, actions);
+  }
+  info.innerHTML = '<span class="report-topbar-kicker">AGENT DEVELOPMENT · COMPLETE LEARNING PATH</span>'
+    + '<strong class="report-topbar-title">Agent 开发学习教程</strong>'
+    + '<p class="report-topbar-description">从工程基础到生产级智能体，系统掌握 LLM API、工具调用、MCP、RAG、记忆、编排、评测、安全与上线交付。</p>';
+
+  const themeToggle = actions.querySelector('[data-report-theme-toggle]') || document.createElement('button');
+  themeToggle.type = 'button';
+  themeToggle.className = 'report-theme-toggle';
+  themeToggle.dataset.reportThemeToggle = '';
+  themeToggle.setAttribute('aria-label', '切换深浅色模式');
+  const picker = document.createElement('select');
+  picker.className = 'report-page-picker';
+  picker.setAttribute('aria-label', '选择教程页面');
+  pages.forEach((page, index) => {
+    const option = document.createElement('option');
+    option.value = page[0];
+    option.textContent = page[1];
+    option.selected = index === stageNo + 1;
+    picker.append(option);
+  });
+  picker.addEventListener('change', () => {
+    const value = picker.value;
+    if(value.startsWith('agent-tutorial.html#')) window.location.href = value;
+    else window.location.href = value;
+  });
+
+  const search = document.createElement('input');
+  search.className = 'report-top-search';
+  search.type = 'search';
+  search.placeholder = '搜索教程……';
+  search.setAttribute('aria-label', '搜索本章教程');
+  search.addEventListener('keydown', event => {
+    if(event.key !== 'Enter') return;
+    const query = search.value.trim().toLocaleLowerCase('zh-CN');
+    if(!query) return;
+    const target = Array.from(document.querySelectorAll('h2, h3, .lesson-id'))
+      .find(node => node.textContent.toLocaleLowerCase('zh-CN').includes(query));
+    if(target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  const print = document.createElement('button');
+  print.type = 'button';
+  print.className = 'report-print';
+  print.textContent = '打印';
+  print.addEventListener('click', () => window.print());
+  actions.replaceChildren(picker, search, themeToggle, print);
 })();
 </script>
 </body>
