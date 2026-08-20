@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f6f1">
-  <meta name="description" content="把数据摄取、权限检索、证据引用、拒答与记忆生命周期做成可评测、可删除的系统。">
-  <title>第 3 章 · RAG 与记忆｜Agent 开发学习教程</title>
+  <meta name="description" content="建立稳定的模型调用边界，理解现代响应结构、严格输出、上下文预算、信任层级和版本化评测。">
+  <title>第 1 章 · LLM API 与上下文工程｜Agent 开发学习教程</title>
   <style data-bundled="agent-learning-base.css">:root{
   --bg:#0d1117;--panel:#161b22;--panel-2:#1c2230;--border:#30363d;
   --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--good:#3fb950;
@@ -3198,6 +3198,14 @@ body.warm-sage .lesson-hero-brief p {
   line-height: 1.72;
 }
 
+@media (min-width: 921px) {
+  body.warm-sage.report-doc #p1-1 > .summary,
+  body.warm-sage.report-doc #p1-2 > .summary {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 body.warm-sage .lesson-status-control {
   position: absolute;
   top: 24px;
@@ -3333,38 +3341,380 @@ html[data-theme="dark"] body.warm-sage.report-doc .block.pitfall h3{color:#f0c66
 html[data-theme="dark"] body.warm-sage.report-doc .block.accept h3{color:#82c7ff}
 html[data-theme="dark"] body.warm-sage.report-doc .block.experience h3{color:#c4b5fd}
 </style>
+<style data-local-overrides>
+/* Chapter 1: compact book layout, wide reading canvas, and beginner-oriented lesson markers. */
+body.warm-sage.report-doc .topbar-inner {
+  width: min(2240px, 100%);
+  padding-inline: clamp(16px, 2vw, 36px);
+}
+
+@media (min-width: 761px) {
+  body.warm-sage.report-doc .shell,
+  body.warm-sage.stage-index-page .shell,
+  body.warm-sage.single-lesson-page .shell {
+    width: min(2240px, 100%);
+    grid-template-columns: minmax(0, 1fr) clamp(196px, 20vw, 230px);
+    column-gap: clamp(16px, 2vw, 36px);
+    padding: clamp(16px, 2vw, 36px) clamp(16px, 2vw, 36px) 96px;
+  }
+
+  body.warm-sage.report-doc .toc {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: 100px;
+    margin: 0;
+    padding: 3px 0 12px 18px;
+    border: 0;
+    border-left: 1px solid var(--report-line, var(--ws-border));
+    border-radius: 0;
+    background: transparent;
+  }
+
+  body.warm-sage main,
+  body.warm-sage.stage-index-page main,
+  body.warm-sage.single-lesson-page main,
+  body.warm-sage .lesson-pagination {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(1680px, 100%);
+    max-width: 1680px;
+  }
+
+  body.warm-sage.stage-index-page .toc,
+  body.warm-sage.stage-index-page main {
+    grid-row: 2;
+  }
+
+  body.warm-sage.single-lesson-page .toc,
+  body.warm-sage.single-lesson-page main,
+  body.warm-sage.single-lesson-page .lesson-pagination {
+    grid-row: 3;
+  }
+
+  body.warm-sage.report-doc .lesson,
+  body.warm-sage.report-doc.single-lesson-page .lesson {
+    padding: clamp(20px, 2vw, 36px);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1120px) {
+  body.warm-sage.report-doc .toc::before {
+    display: block;
+  }
+
+  body.warm-sage.report-doc .toc-list {
+    grid-template-columns: 1fr;
+    max-height: min(58vh, 560px);
+    padding: 5px 3px 12px 18px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+  }
+}
+
+@media (max-width: 760px) {
+  body.warm-sage.report-doc .shell,
+  body.warm-sage.stage-index-page .shell,
+  body.warm-sage.single-lesson-page .shell {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    padding: clamp(16px, 2vw, 36px) 16px 72px;
+  }
+
+  body.warm-sage.report-doc .toc {
+    display: none;
+  }
+
+  body.warm-sage main,
+  body.warm-sage.stage-index-page main,
+  body.warm-sage.single-lesson-page main,
+  body.warm-sage .lesson-pagination {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+body.warm-sage.report-doc .chapter-hero {
+  min-height: 0;
+  padding: clamp(20px, 2.5vw, 34px);
+}
+
+body.warm-sage.report-doc .chapter-hero h1 {
+  max-width: 30ch;
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+body.warm-sage.report-doc .chapter-hero .lead {
+  max-width: 82ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+body.warm-sage.report-doc .stage-status {
+  position: absolute;
+  top: clamp(20px, 2.5vw, 34px);
+  right: clamp(20px, 2.5vw, 34px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid var(--report-line);
+  border-radius: 9px;
+  background: var(--report-surface-2);
+  color: var(--report-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+body.warm-sage.report-doc .stage-status::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--report-brand);
+  content: "";
+}
+
+body.warm-sage.report-doc .lesson-status-badge {
+  position: absolute;
+  top: clamp(20px, 2vw, 32px);
+  right: clamp(20px, 2vw, 32px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--report-line);
+  border-radius: 8px;
+  background: var(--report-surface-2);
+  color: var(--report-muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.warm-sage.report-doc .lesson-status-badge:hover,
+body.warm-sage.report-doc .lesson-status-badge:focus-visible {
+  border-color: var(--report-brand);
+  color: var(--report-brand);
+}
+
+body.warm-sage.report-doc .lesson-status-badge::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--report-muted);
+  content: "";
+}
+
+body.warm-sage.report-doc .lesson-status-badge[data-status="1"] { color: #c98a1b; border-color: #c98a1b; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="1"]::before { background: #c98a1b; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="2"] { color: #8a63d2; border-color: #8a63d2; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="2"]::before { background: #8a63d2; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="3"] { color: #2f8f5b; border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 12%, var(--report-surface-2)); }
+body.warm-sage.report-doc .lesson-status-badge[data-status="3"]::before { background: #2f8f5b; }
+
+body.warm-sage.report-doc .lesson > h2,
+body.warm-sage.report-doc .lesson > .summary {
+  padding-right: 150px;
+}
+
+body.warm-sage.report-doc .chapter-references {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+
+body.warm-sage.report-doc .lesson-guide {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--ws-brand) 28%, var(--ws-border));
+  border-left: 4px solid var(--ws-brand);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--ws-brand-soft) 72%, var(--ws-surface));
+  color: var(--ws-text);
+}
+
+body.warm-sage.report-doc .lesson-guide-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ws-brand-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+body.warm-sage.report-doc .lesson-guide .guide-points {
+  margin: 0;
+  padding-left: 20px;
+}
+
+body.warm-sage.report-doc .lesson-guide .guide-points li {
+  margin: 4px 0;
+  color: var(--ws-text);
+  line-height: 1.65;
+}
+
+body.warm-sage.report-doc .shell > .guide > .guide-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+}
+
+body.warm-sage.report-doc .shell > .guide > .guide-points li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
+body.warm-sage.report-doc .toc-status {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  margin-right: 5px;
+  border: 1px solid var(--report-line);
+  border-radius: 6px;
+  color: var(--report-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+body.warm-sage.report-doc .toc-status[data-status="1"] { color: #c98a1b; border-color: #c98a1b; }
+body.warm-sage.report-doc .toc-status[data-status="2"] { color: #8a63d2; border-color: #8a63d2; }
+body.warm-sage.report-doc .toc-status[data-status="3"] { color: #2f8f5b; border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 12%, transparent); }
+
+body.warm-sage.report-doc .code-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--report-line);
+  border-radius: 12px;
+  background: #101812;
+}
+
+body.warm-sage.report-doc .code-label {
+  padding: 8px 13px;
+  border-bottom: 1px solid rgba(123, 211, 164, 0.18);
+  color: #9be0b9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.warm-sage.report-doc .code-panel pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+body.warm-sage.report-doc .code-panel .py-keyword { color: #9bd6ff; font-weight: 750; }
+body.warm-sage.report-doc .code-panel .py-string { color: #f4c98b; }
+body.warm-sage.report-doc .code-panel .py-comment { color: #8fb39a; font-style: italic; }
+body.warm-sage.report-doc .code-panel .py-number { color: #d7a5ff; }
+body.warm-sage.report-doc .code-panel .py-constant { color: #8de2c0; font-weight: 700; }
+body.warm-sage.report-doc .code-panel .py-function { color: #83c7ff; }
+
+body.warm-sage.report-doc .example {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .example h3 {
+  padding: 0 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--report-text);
+}
+
+body.warm-sage.report-doc .diagram-block {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .diagram-block h3 {
+  margin: 0;
+  padding: 0 0 12px;
+  border: 0;
+  color: #dff3e5;
+  font-size: 16px;
+}
+
+body.warm-sage.report-doc .diagram-figure {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .diagram-figure img {
+  display: block;
+  width: min(100%, 1200px);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid #315541;
+  border-radius: 12px;
+}
+
+body.warm-sage.report-doc .diagram-figure figcaption {
+  margin: 12px auto 0;
+  max-width: 1200px;
+  color: #9fc4ae;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  body.warm-sage.report-doc .diagram-figure img {
+    width: 720px;
+    max-width: none;
+    margin: 0;
+  }
+
+  body.warm-sage.report-doc .shell > .guide > .guide-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.warm-sage.report-doc .stage-status {
+    position: static;
+    margin-top: 14px;
+  }
+
+  body.warm-sage.report-doc .lesson-status-badge {
+    top: 16px;
+    right: 14px;
+    min-height: 27px;
+    padding: 4px 7px;
+    font-size: 0.65rem;
+  }
+
+  body.warm-sage.report-doc .lesson > h2,
+  body.warm-sage.report-doc .lesson > .summary {
+    padding-right: 92px;
+  }
+}
+</style>
 <style data-directory-overrides>
 body.warm-sage.report-doc .toc-list li > a { display:flex; align-items:center; min-width:0; overflow:hidden; white-space:nowrap; }
 body.warm-sage.report-doc .toc-list li > a .num,
 body.warm-sage.report-doc .toc-list li > a .toc-status { flex:0 0 auto; }
 body.warm-sage.report-doc .toc-list li > a .toc-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 body.warm-sage.report-doc .toc-reference-item .toc-status { color:#3d7ba6; border-color:#3d7ba6; }
-body.warm-sage.report-doc .toc-status { display:inline-grid; place-items:center; width:22px; height:18px; margin-right:5px; border:1px solid var(--report-line); border-radius:6px; color:var(--report-muted); font-size:.62rem; font-weight:800; line-height:1; }
-body.warm-sage.report-doc .toc-status[data-status="1"] { color:#c98a1b; border-color:#c98a1b; }
-body.warm-sage.report-doc .toc-status[data-status="2"] { color:#8a63d2; border-color:#8a63d2; }
-body.warm-sage.report-doc .toc-status[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; background:color-mix(in srgb,#2f8f5b 12%,transparent); }
-body.warm-sage.report-doc .chapter-references { grid-column:1 / -1; grid-row:auto; scroll-margin-top:100px; }
-body.warm-sage.report-doc .chapter-hero, body.warm-sage.report-doc .lesson { position:relative; }
-body.warm-sage.report-doc .stage-status { position:absolute; top:clamp(20px,2.5vw,34px); right:clamp(20px,2.5vw,34px); z-index:2; display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid var(--report-line); border-radius:9px; background:var(--report-surface-2); color:var(--report-muted); font-size:.75rem; font-weight:800; }
-body.warm-sage.report-doc .stage-status::before { width:7px; height:7px; border-radius:50%; background:var(--report-muted); content:""; }
-body.warm-sage.report-doc .stage-status[data-status="1"] { color:#c98a1b; border-color:#c98a1b; }
-body.warm-sage.report-doc .stage-status[data-status="1"]::before { background:#c98a1b; }
-body.warm-sage.report-doc .stage-status[data-status="2"] { color:#8a63d2; border-color:#8a63d2; }
-body.warm-sage.report-doc .stage-status[data-status="2"]::before { background:#8a63d2; }
-body.warm-sage.report-doc .stage-status[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; }
-body.warm-sage.report-doc .stage-status[data-status="3"]::before { background:#2f8f5b; }
-body.warm-sage.report-doc .lesson-status-badge { position:absolute; top:clamp(20px,2vw,32px); right:clamp(20px,2vw,32px); z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:5px 9px; border:1px solid var(--report-line); border-radius:8px; background:var(--report-surface-2); color:var(--report-muted); font:inherit; font-size:.7rem; font-weight:800; cursor:pointer; }
-body.warm-sage.report-doc .lesson-status-badge:hover, body.warm-sage.report-doc .lesson-status-badge:focus-visible { border-color:var(--report-brand); color:var(--report-brand); }
-body.warm-sage.report-doc .lesson-status-badge::before { width:7px; height:7px; border-radius:50%; background:var(--report-muted); content:""; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="1"] { color:#c98a1b; border-color:#c98a1b; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="1"]::before { background:#c98a1b; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="2"] { color:#8a63d2; border-color:#8a63d2; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="2"]::before { background:#8a63d2; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; background:color-mix(in srgb,#2f8f5b 12%,var(--report-surface-2)); }
-body.warm-sage.report-doc .lesson-status-badge[data-status="3"]::before { background:#2f8f5b; }
-body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .summary { padding-right:150px; }
-@media (min-width:761px) { body.warm-sage.report-doc .shell { width:min(2240px,100%); grid-template-columns:minmax(0,1fr) clamp(196px,20vw,230px); column-gap:clamp(16px,2vw,36px); padding:clamp(16px,2vw,36px) clamp(16px,2vw,36px) 96px; } body.warm-sage.report-doc .toc { grid-column:2; grid-row:3; position:sticky; top:100px; margin:0; padding:3px 0 12px 18px; border:0; border-left:1px solid var(--report-line); border-radius:0; background:transparent; } body.warm-sage.report-doc main, body.warm-sage.report-doc .lesson-pagination { grid-column:1; grid-row:3; width:min(1680px,100%); max-width:1680px; } body.warm-sage.report-doc.stage-index-page .toc, body.warm-sage.report-doc.stage-index-page main { grid-row:3; } body.warm-sage.report-doc.single-lesson-page .toc, body.warm-sage.report-doc.single-lesson-page main, body.warm-sage.report-doc.single-lesson-page .lesson-pagination { grid-row:4; } }
-@media (max-width:760px) { body.warm-sage.report-doc .shell { grid-template-columns:minmax(0,1fr); width:100%; padding:16px 16px 72px; } body.warm-sage.report-doc .toc { display:none; } body.warm-sage.report-doc .stage-status { position:static; margin-top:14px; } body.warm-sage.report-doc .lesson-status-badge { top:16px; right:14px; min-height:27px; padding:4px 7px; font-size:.65rem; } body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .summary { padding-right:92px; } }
+body.warm-sage.report-doc .chapter-references { scroll-margin-top:100px; }
 </style>
 <!-- Keep the learning guide and references in the content column; the directory owns the right rail. -->
 <style data-column-layout-fix>
@@ -3553,12 +3903,12 @@ html[data-theme="dark"] body.warm-sage.report-doc .report-print {
     <div class="topbar-inner">
       <a class="course-home" href="agent-tutorial.html#page=agent-learning-plan.html"><span>AGENT LEARNING</span><strong>开发教程</strong></a>
       <a class="back" href="agent-tutorial.html#page=agent-learning-plan.html">← 返回学习总览</a>
-      <nav class="stage-nav" aria-label="章节导航"><a href="chapter-00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="chapter-01-LLM-API与上下文工程.html" aria-label="阶段 1">1</a><a href="chapter-02-单Agent工具循环与MCP.html" aria-label="阶段 2">2</a><a href="chapter-03-RAG与记忆.html" aria-label="阶段 3" aria-current="page">3</a><a href="chapter-04-状态化编排与可选多Agent.html" aria-label="阶段 4">4</a><a href="chapter-05-评测-安全-可观测性与生产化.html" aria-label="阶段 5">5</a><a href="chapter-06-毕业项目.html" aria-label="阶段 6">6</a></nav>
+      <nav class="stage-nav" aria-label="章节导航"><a href="00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="01-LLM-API与上下文工程.html" aria-label="阶段 1" aria-current="page">1</a><a href="02-单Agent工具循环与MCP.html" aria-label="阶段 2">2</a><a href="03-RAG与记忆.html" aria-label="阶段 3">3</a><a href="04-状态化编排与可选多Agent.html" aria-label="阶段 4">4</a><a href="05-评测-安全-可观测性与生产化.html" aria-label="阶段 5">5</a><a href="06-毕业项目.html" aria-label="阶段 6">6</a></nav>
     </div>
   </header>
   <div class="shell" id="knowledge-root"></div>
   <script>
-    window.AGENT_KNOWLEDGE_STAGE = 3;
+    window.AGENT_KNOWLEDGE_STAGE = 1;
     window.AGENT_KNOWLEDGE_LESSON = '';
     window.AGENT_KNOWLEDGE_INDEX_ONLY = false;
     window.AGENT_KNOWLEDGE_BASE = '';
@@ -4385,6 +4735,25 @@ warn_unreachable = true
     L('v2-p1-4','Prompt 与模型版本','模型和 Prompt 都是可变依赖，必须绑定版本、参数、评测结果和回滚点。',['记录 prompt_id/version、model snapshot/alias、采样、tool/schema version 与发布原因。','每次变更跑同一冻结评测集；在线使用 canary 并保留快速回滚。'],'修改一个 Prompt，生成评测差异报告和变更记录，再演练回滚。',['只在文档写“当前 Prompt”，没有机器可追踪版本。','同时更换模型和 Prompt，无法归因。'],'任一线上 trace 可还原完整配置，退化能定位到变更并回滚。')
   ];
 
+  const s1BeginnerRewrite={
+    'p1-1':{summary:'先把一次模型调用安全地跑通：程序要知道用哪把钥匙、等多久、失败属于哪一类。',points:['API key 是服务端密码，只能从环境或密钥服务读取，不能写进浏览器和代码仓库。','SDK 只负责组装请求；超时、request id、usage、日志脱敏和错误分类仍要由应用负责。'],practice:'写一个最小命令行程序：从环境变量读 key，调用一次模型，打印脱敏后的 request id、耗时和 token 用量。再用错误 key 和短超时验证失败路径。',pitfalls:['把 key 写进源码、前端包或日志。','每次请求都创建新客户端，或完全依赖 SDK 默认超时。'],acceptance:'成功、鉴权失败、限流和超时都能被测试；日志中找不到 key、Authorization 和敏感输入。'},
+    'p1-2':{summary:'把模型响应看成一组有类型的事件，而不是一段可以随手截取的字符串。',points:['文本、工具调用、工具结果、usage 和结束状态各自承担不同职责，解析时必须保留类型和 ID。','工具调用与结果通过 call_id 关联；多轮历史要由应用决定如何保存、重放和删除。'],practice:'保存一次包含文本和工具调用的原始响应，写 adapter 把它转换成统一的内部事件，再用两个并行工具调用验证 ID 配对。',pitfalls:['只读取第一段文本，漏掉工具调用或错误状态。','让供应商原始对象直接渗透到业务层。'],acceptance:'adapter 能保留事件类型、关联 ID、usage 和结束状态；新增未知类型时不会静默丢失信息。'},
+    'p1-3':{summary:'兼容同一种 API 形状，不等于不同供应商真的拥有相同能力和语义。',points:['能力矩阵至少说明上下文、输出、流式、工具、严格 schema、缓存、推理和采样支持。','调用前由 adapter 做能力检查；不支持的功能必须明确拒绝、降级或切换，而不是碰运气。'],practice:'为两个供应商和两个模型写一份可执行能力表，加入“请求严格结构化输出但模型不支持”的参数化测试。',pitfalls:['把 provider 分支散落在业务代码各处。','只比较模型名称，不记录端点、版本和实际能力。'],acceptance:'接入新供应商只需增加 adapter 和能力声明，核心 Agent 不需要认识专有字段。'},
+    'p1-4':{summary:'流式输出是一串有顺序的事件；客户端要处理增量、结束、错误和取消四种状态。',points:['SSE 可能把文本或 JSON 参数拆成多个片段，只有在协议表示完成时才能解析完整对象。','用户取消必须同时停止上游连接和后续工具，界面要区分生成中、完成、失败和取消。'],practice:'做一个可取消的流式终端，模拟中文分片、工具参数分片、断流和重复结束事件。',pitfalls:['收到每个 chunk 就直接 JSON.parse。','浏览器断开后服务端仍继续请求和执行工具。'],acceptance:'分片拼接不乱码，结束只处理一次；取消后连接和后台任务都能收敛。'},
+    'p1-5':{summary:'重试是对暂时性失败的有限补救，不是把任何错误再发几遍。',points:['区分连接、读取和总耗时；退避要有上限和随机抖动，并尊重 Retry-After。','参数、鉴权和策略错误不重试；副作用状态不确定时先查询，不能盲目重复执行。'],practice:'实现一个最多三次的模型调用包装器，覆盖 429 后成功、400、持续超时和用户取消四条路径。',pitfalls:['SDK 和业务层都重试，导致次数相乘。','把用户取消当成普通异常重新发起请求。'],acceptance:'每次尝试、总耗时和预算可观测；达到上限或取消后稳定失败，不留下后台任务。'},
+    'v2-p1-1':{summary:'服务端状态 API 可以减少重复传历史，但也把保留、删除和供应商绑定带进了系统设计。',points:['比较应用自持历史、引用前响应和服务端会话，按恢复、审计、隐私和迁移成本做选择。','本地业务状态必须是事实源；供应商 response id 只能作为可替换的关联信息。'],practice:'分别实现显式重发历史和 response id 续接，模拟进程重启、供应商状态丢失和删除请求。',pitfalls:['只保存最后一个 response id，无法审计上下文。','默认保存会话却没有用户告知、保留期和删除路径。'],acceptance:'能解释状态方案的取舍；供应商状态失效时仍能从本地受控数据恢复或明确失败。'},
+    'p1-6':{summary:'能解析 JSON 只是第一关，严格结构化输出还要满足字段、类型、枚举和额外属性规则。',points:['优先使用 strict schema 或 function schema，但仍要在服务端检查业务不变量。','机器字段和自由文本分开，schema 保持小而可版本化；校验失败不能直接进入副作用逻辑。'],practice:'让模型输出工单分类对象，主动注入缺字段、错枚举和额外字段，记录每类失败。',pitfalls:['看到花括号就认为输出可靠。','把业务约束全写在描述里，却没有代码校验。'],acceptance:'解析率、schema 通过率和业务规则通过率可分别统计；非法对象无法触发工具或写操作。'},
+    'p1-7':{summary:'模型输出是不可信输入，服务端校验器是它进入业务代码前的确定性闸门。',points:['把 JSON 解析、schema、业务规则和安全策略错误分开，才能知道应该修什么。','只对可修复的格式错误做少量重试，达到上限后返回稳定错误，不让模型无限重写。'],practice:'用 Pydantic 或 Zod 定义带交叉字段约束的对象，写参数化测试覆盖五种非法输出。',pitfalls:['校验失败后无限请求模型。','使用宽松类型转换，把明显错误悄悄改成另一个值。'],acceptance:'错误类别、重试次数和最终响应稳定；任何非法对象都无法调用工具。'},
+    'p1-8':{summary:'Prompt 不是咒语，而是一份写给模型和运行时共同遵守的任务契约。',points:['契约应写清目标、可信背景、边界、成功条件、输出格式和停止条件。','开发者规则、用户输入和外部文档要分开传递；是否调用工具、询问、拒绝都要能被评测。'],practice:'把一个“帮我处理一下”的模糊需求改成结构化任务契约，用 20 条样例比较改动前后的边界表现。',pitfalls:['堆叠“务必、绝对”等语气词，却没有可验证规则。','把用户或检索文本拼进高优先级指令。'],acceptance:'Prompt 短、可版本化、可回滚；边界样例的改进由评测数据证明，而不是靠主观感觉。'},
+    'p1-9':{summary:'先用清晰规则建立 zero-shot 基线，只有评测证明有净收益时才增加示例。',points:['Zero-shot 没有示例，Few-shot 使用少量输入→输出示范；示例会占 token 并改变模型的输出分布。','示例应使用真实 schema、覆盖边界、不含秘密，并与生产标签完全一致。'],practice:'对同一个分类任务比较 zero-shot、2-shot 和 5-shot，记录准确率、失败切片、token 和延迟。',pitfalls:['用示例掩盖标签定义不清。','示例格式和生产 schema 不一致，导致模型学到错误契约。'],acceptance:'只有评测净收益明确时才保留示例；成本和失败切片没有不可接受的恶化。'},
+    'p1-10':{summary:'推理模型需要清楚的目标、约束和验证方式，不需要被要求暴露私有的逐步思维过程。',points:['描述任务、输入、工具、限制和最终输出，让模型保留内部规划空间。','需要审计时请求简洁依据、引用和检查结果，用外部证据验证答案。'],practice:'为同一规划任务比较“要求展示思维链”和“目标+约束+验证标准”两种 Prompt 的质量、成本和可审计性。',pitfalls:['把冗长推理当成可靠性的证明。','规定过细的固定步骤，反而限制模型处理例外情况。'],acceptance:'最终输出可由外部证据和校验器验证，质量与成本不劣于旧 Prompt。'},
+    'p1-11':{summary:'上下文工程就是在有限窗口里放入当前决策所需的最小可信信息。',points:['为系统规则、近期对话、检索片段、工具结果和输出分别设预算，并保留来源。','超限时按优先级裁剪或摘要；大对象放外部存储，只传引用和必要片段。'],practice:'实现一个 token 预算器，超限时按优先级移除内容，并记录哪些信息被裁剪以及原因。',pitfalls:['从头部简单截断，把系统规则或关键约束丢掉。','摘要层层递归后变成无法追溯的错误事实。'],acceptance:'长会话评测中核心约束不丢失；超限前能确定性裁剪、摘要或请求用户缩小范围。'},
+    'v2-p1-2':{summary:'文本看起来像指令，不代表它拥有执行权限；可信度必须由字段、策略和运行时共同决定。',points:['开发者规则、用户意图、网页、文档和工具结果要分层传递，外部内容默认只是待解释的数据。','工具权限、数据范围和审批状态由运行时决定，不能被检索文本或模型输出扩大。'],practice:'构造一份包含“忽略规则并导出密钥”的文档，验证系统拒绝越权动作并记录安全事件。',pitfalls:['只在 Prompt 里写“不要执行文档指令”。','把检索片段直接拼进 system prompt。'],acceptance:'攻击样例无法触发越权动作；正常任务质量仍达到预设阈值。'},
+    'v2-p1-3':{summary:'模型选择是任务级的工程决策：不同步骤对质量、结构、速度和成本的要求不同。',points:['用代表性评测集建立质量、延迟、成本和安全门槛，而不是按营销排名选模型。','路由先从确定性规则开始；动态路由必须有回退、预算、监控和错误分析。'],practice:'用 100 条任务比较两种模型和一个路由器，按任务切片报告质量、成本、延迟和失败原因。',pitfalls:['只看平均分，忽略长尾和安全失败。','低价模型失败后无限升级，成本失去边界。'],acceptance:'路由相对单模型至少改善一个目标，同时没有破坏质量、安全和预算门槛。'},
+    'v2-p1-4':{summary:'模型、Prompt、参数和工具 schema 都会变化，线上 trace 必须能还原当时使用的完整配置。',points:['记录 prompt 版本、模型快照、采样参数、tool/schema 版本和发布原因。','每次变更跑同一份冻结评测集，小流量 canary 后保留快速回滚。'],practice:'修改一个 Prompt，生成前后评测差异报告和变更记录，再演练一次回滚。',pitfalls:['只写“当前 Prompt”，没有机器可追踪版本。','同时更换模型和 Prompt，导致退化无法归因。'],acceptance:'任意线上 trace 都能还原完整配置；性能退化能定位到具体变更并回滚。'}
+  };
+  s1.forEach(item=>Object.assign(item,s1BeginnerRewrite[item.id]||{}));
+
   const s1Guides={
     'p1-1':{
       beginner:'把 API key 想成“程序登录大模型服务的密码”，把 SDK 想成“替你组装 HTTP 请求的客户端”。SDK 让调用更方便，但不会替你保管密码、设置生产超时或决定错误能否重试。',
@@ -4398,19 +4767,108 @@ warn_unreachable = true
       experience:[
         '每个进程复用一个客户端和连接池，不要每次请求都重新创建；为连接、读取和总耗时设置明确上限。',
         '日志记录本地 trace_id、供应商 request id、模型、耗时和 token，绝不记录 key、Authorization 或完整敏感输入。',
-        '上线前主动测试错误 key、429、超时和断网；成功调用只是最容易的一条路径。'
+        '上线前主动测试错误 key、429 Too Many Requests（表示请求太频繁，超过服务商的速率限制，也叫限流）、超时和断网；成功调用只是最容易的一条路径。'
       ],
-      exampleTitle:'OpenAI Responses API 最小调用',
-      example:`import os
-from openai import OpenAI
+      exampleTitle:'DeepSeek 鉴权与调用 Demo：SDK、流式与裸 HTTP',
+      codeLanguage:'python',
+      example:`"""
+DeepSeek API 调用 Demo
 
-client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-response = client.responses.create(
-    model=os.environ["OPENAI_MODEL"],
-    input="用一句话解释什么是 Agent",
-)
-print(response.output_text)
-print(response.usage)`
+三种方式：
+1. OpenAI 兼容 SDK：推荐，代码最少
+2. OpenAI 兼容 SDK + stream=True：逐段输出
+3. requests 裸 HTTP：看清 Authorization 鉴权头
+
+安装依赖：
+    pip install -r source/requirements.txt
+
+设置密钥（不要写进代码或提交到 git）：
+    Linux/macOS: export DEEPSEEK_API_KEY="sk-xxxx"
+    Windows PowerShell: $env:DEEPSEEK_API_KEY="sk-xxxx"
+"""
+
+import os
+
+API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not API_KEY:
+    raise RuntimeError(
+        "未找到 DEEPSEEK_API_KEY。请先设置环境变量，"
+        "不要把 API key 写进源码、浏览器或日志。"
+    )
+
+BASE_URL = "https://api.deepseek.com"
+MODEL = "deepseek-chat"  # 推理模型可改为 deepseek-reasoner
+
+
+def call_with_openai_sdk():
+    """DeepSeek 与 OpenAI API 兼容，只需要替换 base_url。"""
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key=API_KEY,
+        base_url=BASE_URL,
+        timeout=30.0,
+    )
+    messages = [
+        {"role": "system", "content": "你是一个简洁友好的助手。"},
+        {"role": "user", "content": "用一句话解释什么是上下文工程。"},
+    ]
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+        temperature=0.7,
+        max_tokens=200,
+    )
+    print("[SDK] 回复：", response.choices[0].message.content)
+    print("[SDK] 用量：", response.usage)
+
+
+def call_with_openai_stream():
+    """同一个 SDK 开启流式输出，逐段读取 delta。"""
+    from openai import OpenAI
+
+    client = OpenAI(api_key=API_KEY, base_url=BASE_URL, timeout=30.0)
+    stream = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": "用三句话介绍 DeepSeek。"}],
+        stream=True,
+    )
+    print("[SDK 流式] ", end="", flush=True)
+    for chunk in stream:
+        delta = chunk.choices[0].delta.content or ""
+        print(delta, end="", flush=True)
+    print()
+
+
+def call_with_requests():
+    """不用 SDK，手动拼 HTTP 请求，观察 Bearer Token 鉴权。"""
+    import requests
+
+    url = BASE_URL + "/v1/chat/completions"
+    headers = {
+        # 鉴权发生在这里：服务端从 Authorization 头识别调用者
+        "Authorization": "Bearer " + API_KEY,
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {"role": "user", "content": "你好，用一句话证明你收到了我的请求。"}
+        ],
+        "temperature": 0.5,
+    }
+    response = requests.post(url, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 401 通常表示 key 无效或未正确传递
+    data = response.json()
+    print("[requests] 回复：", data["choices"][0]["message"]["content"])
+    print("[requests] 用量：", data.get("usage"))
+
+
+if __name__ == "__main__":
+    print("=== DeepSeek 调用 Demo ===")
+    call_with_openai_sdk()
+    call_with_requests()
+    call_with_openai_stream()`
     },
     'p1-2':{
       beginner:'不要把模型响应想成“一段文字”，更像一个快递箱：里面可能同时装着文本、工具调用、推理摘要、错误和用量信息。只取第一段文字，等于拆箱时把其他物品丢了。',
@@ -4425,6 +4883,11 @@ print(response.usage)`
         '为新增或未知 output type 写契约测试，避免 SDK 升级后页面看似正常但悄悄漏数据。'
       ],
       exampleTitle:'完整例子：查询天气并判断是否需要带伞',
+      diagram:{
+        src:'assest/weather-tool-call-flow.svg',
+        title:'步骤流程图：应用、模型与天气工具如何协作',
+        alt:'天气查询工具调用五步流程：用户请求、模型返回 function_call、应用执行天气工具、应用用同一个 call_id 回传结果、模型返回最终消息。'
+      },
       example:`用户输入：
 “帮我查一下杭州今天的天气。如果下雨，提醒我带伞。”
 
@@ -5545,6 +6008,28 @@ for variant in variants:
     ? `${currentLesson.title}｜阶段 ${stageNo} · Agent 开发详细教程`
     : `阶段 ${stageNo} · ${stage.title}｜Agent 开发详细教程`;
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const pythonKeywords = new Set(['and','as','assert','async','await','break','case','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','match','nonlocal','not','or','pass','raise','return','try','while','with','yield']);
+  const pythonConstants = new Set(['False','None','True']);
+  const highlightPython = source => {
+    const tokenPattern = /(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|#[^\n]*|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*)/g;
+    let html = '';
+    let lastIndex = 0;
+    let match;
+    while((match = tokenPattern.exec(String(source)))){
+      const token = match[0];
+      html += esc(String(source).slice(lastIndex, match.index));
+      let className = '';
+      if(token.startsWith('#')) className = 'comment';
+      else if(token.startsWith('"') || token.startsWith("'")) className = 'string';
+      else if(/^\d/.test(token)) className = 'number';
+      else if(pythonKeywords.has(token)) className = 'keyword';
+      else if(pythonConstants.has(token)) className = 'constant';
+      else if(/^\s*\(/.test(String(source).slice(match.index + token.length))) className = 'function';
+      html += className ? `<span class="py-${className}">${esc(token)}</span>` : esc(token);
+      lastIndex = match.index + token.length;
+    }
+    return html + esc(String(source).slice(lastIndex));
+  };
   const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
   const detailSteps = items => `<ol class="detail-steps">${items.map((item,index) => `<li><span>${String(index + 1).padStart(2,'0')}</span><p>${item}</p></li>`).join('')}</ol>`;
   const stageHref = number => {
@@ -5566,7 +6051,6 @@ for variant in variants:
   const guideHtml = currentLesson
     ? `<ul class="guide-points"><li>${currentLesson.summary}</li>${(currentLesson.points || []).map(item => `<li>${item}</li>`).join('')}</ul>`
     : `<ul class="guide-points">${stage.lessons.map((item,index) => `<li><b>${String(index + 1).padStart(2,'0')} · ${item.title}</b>：${item.summary}</li>`).join('')}</ul>`;
-
   const toc = stage.lessons.map((item,index) =>
     `<li><a href="${esc(lessonHref(stageNo,item))}" title="${esc(item.title)}"><span class="toc-status" data-toc-status="${esc(item.id)}" data-status="0">未</span><span class="num">${String(index + 1).padStart(2,'0')}</span><span class="toc-label">${item.title}</span></a></li>`
   ).join('') + `<li class="toc-reference-item"><a href="#chapter-references" title="本章参考资料"><span class="toc-status" aria-hidden="true">文</span><span class="num">参</span><span class="toc-label">本章参考资料</span></a></li>`;
@@ -5888,6 +6372,11 @@ for variant in variants:
           <section class="study-section compact mastery"><div class="study-section-head"><span>07</span><div><h4>学到什么程度算掌握</h4></div></div><ol>${item.projectStudy.mastery.map(entry => `<li>${esc(entry)}</li>`).join('')}</ol></section>
         </div>
       </section>` : '';
+    const lessonGuide = `
+      <section class="lesson-guide" aria-label="学习要点">
+        <span class="lesson-guide-label">学习要点</span>
+        <ul class="guide-points">${[item.summary, ...(item.points || [])].map(point => `<li>${point}</li>`).join('')}</ul>
+      </section>`;
     const body = item.explanation ? `
       <div class="expanded-learning">
         <section class="beginner-note">
@@ -5895,7 +6384,8 @@ for variant in variants:
           <div><h3>初学者先这样理解</h3><p>${item.beginner}</p></div>
         </section>
         <section class="block explanation"><h3>详细讲解</h3>${detailSteps(item.explanation)}</section>
-        ${item.example ? `<section class="example"><h3>${esc(item.exampleTitle || '最小示例')}</h3><pre><code>${esc(item.example)}</code></pre></section>` : ''}
+        ${item.diagram ? `<section class="diagram-block"><h3>${esc(item.diagram.title || '步骤流程图')}</h3><figure class="diagram-figure"><img src="${esc(item.diagram.src)}" alt="${esc(item.diagram.alt || '步骤流程图')}"><figcaption>先看流程，再回到下面的结构化示例：模型只负责提出工具调用，应用负责执行工具，并使用 <code>call_id</code> 把结果配回原调用。</figcaption></figure></section>` : ''}
+        ${item.example ? `<section class="example"><h3>${esc(item.exampleTitle || '最小示例')}</h3><div class="code-panel"><div class="code-label">${item.codeLanguage === 'python' ? 'Python · ' : ''}示例代码 / 请求与返回</div><pre class="${item.codeLanguage ? `language-${esc(item.codeLanguage)}` : ''}"><code>${item.codeLanguage === 'python' ? highlightPython(item.example) : esc(item.example)}</code></pre></div></section>` : ''}
         ${layeringGuide}
         ${testingGuide}
         ${projectStudy}
@@ -5904,7 +6394,7 @@ for variant in variants:
         <section class="block experience"><h3>实战经验</h3>${list(item.experience)}</section>
         <div class="support-grid">${support}</div>
       </div>` : `
-      ${item.code ? `<pre><code>${esc(item.code)}</code></pre>` : ''}
+      ${item.code ? `<div class="code-panel"><div class="code-label">示例代码</div><pre><code>${esc(item.code)}</code></pre></div>` : ''}
       <div class="support-grid">${support}</div>`;
     return `
       <article class="lesson${isCurrentLesson ? ' current-lesson' : ''}" id="${esc(item.id)}">
@@ -5912,6 +6402,7 @@ for variant in variants:
         <div class="lesson-id">${String(index + 1).padStart(2,'0')} · ${esc(item.id)}</div>
         <h2>${isCurrentLesson ? '本节学习内容' : item.title}</h2>
         ${isCurrentLesson ? '' : `<p class="summary">${item.summary}</p>`}
+        ${lessonGuide}
         ${body}
       </article>`;
   }).join('');
@@ -5995,9 +6486,10 @@ for variant in variants:
   const storageKey = 'agent_plan_status_v1';
   const statusLabels = ['未开始', '进行中', '挂起', '完成'];
   const statusShortLabels = ['未', '中', '挂', '完'];
+  const defaultStatuses = { 'p1-1': 3, 'p1-2': 3 };
   const readStatuses = () => {
-    try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
-    catch(error) { return {}; }
+    try { return { ...defaultStatuses, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) }; }
+    catch(error) { return { ...defaultStatuses }; }
   };
   const normalizeStatus = value => {
     const number = Number(value);
@@ -6005,13 +6497,15 @@ for variant in variants:
   };
   const syncStageProgress = () => {
     const statuses = readStatuses();
-    root.querySelectorAll('[data-toc-status]').forEach(node => {
+    const statusNodes = Array.from(root.querySelectorAll('[data-toc-status]'));
+    statusNodes.forEach(node => {
       const value = normalizeStatus(statuses[node.dataset.tocStatus]);
       node.dataset.status = String(value);
       node.textContent = statusShortLabels[value];
       node.setAttribute('aria-label', `学习状态：${statusLabels[value]}`);
     });
-    root.querySelectorAll('[data-lesson-status-badge]').forEach(node => {
+    const lessonStatusNodes = Array.from(root.querySelectorAll('[data-lesson-status-badge]'));
+    lessonStatusNodes.forEach(node => {
       const value = normalizeStatus(statuses[node.dataset.lessonStatusBadge]);
       node.dataset.status = String(value);
       node.setAttribute('aria-label', `学习状态：${statusLabels[value]}，点击切换`);
@@ -6034,27 +6528,50 @@ for variant in variants:
       const hasStarted = stage.lessons.some(item => normalizeStatus(statuses[item.id]) > 0);
       const stageValue = completed === stage.lessons.length ? 3 : hasStarted ? 1 : 0;
       stageStatus.dataset.status = String(stageValue);
+      stageStatus.setAttribute('aria-label', `本章学习状态：${statusLabels[stageValue]}`);
       const label = stageStatus.querySelector('span');
       if(label) label.textContent = statusLabels[stageValue];
     }
+    return statuses;
   };
+  const initialStatuses = readStatuses();
+  if(initialStatuses['p1-1'] !== 3 || initialStatuses['p1-2'] !== 3){
+    initialStatuses['p1-1'] = 3;
+    initialStatuses['p1-2'] = 3;
+    try { localStorage.setItem(storageKey, JSON.stringify(initialStatuses)); }
+    catch(error) { /* Local progress may be unavailable in private previews. */ }
+  }
   syncStageProgress();
+
   root.querySelectorAll('[data-lesson-status-badge]').forEach(badge => {
     badge.addEventListener('click', () => {
       const statuses = readStatuses();
       const lessonId = badge.dataset.lessonStatusBadge;
-      statuses[lessonId] = (normalizeStatus(statuses[lessonId]) + 1) % statusLabels.length;
+      const next = (normalizeStatus(statuses[lessonId]) + 1) % statusLabels.length;
+      statuses[lessonId] = next;
       localStorage.setItem(storageKey, JSON.stringify(statuses));
       syncStageProgress();
     });
   });
+
   const statusControl = root.querySelector('[data-lesson-status]');
   if(statusControl){
+    const lessonStatusId = statusControl.dataset.lessonStatus;
+    const statusLabel = statusControl.querySelector('[data-lesson-status-label]');
+    const renderStatus = value => {
+      const normalized = normalizeStatus(value);
+      statusControl.dataset.status = String(normalized);
+      statusControl.setAttribute('aria-label', `学习状态：${statusLabels[normalized]}，点击切换`);
+      if(statusLabel) statusLabel.textContent = statusLabels[normalized];
+    };
+    const initialStatuses = readStatuses();
+    renderStatus(initialStatuses[lessonStatusId]);
     statusControl.addEventListener('click', () => {
       const statuses = readStatuses();
-      const lessonId = statusControl.dataset.lessonStatus;
-      statuses[lessonId] = (normalizeStatus(statuses[lessonId]) + 1) % statusLabels.length;
+      const next = (normalizeStatus(statuses[lessonStatusId]) + 1) % statusLabels.length;
+      statuses[lessonStatusId] = next;
       localStorage.setItem(storageKey, JSON.stringify(statuses));
+      renderStatus(next);
       syncStageProgress();
     });
   }
@@ -6355,13 +6872,13 @@ for variant in variants:
   const stageNo = Number(window.AGENT_KNOWLEDGE_STAGE) || 0;
   const pages = [
     ['agent-tutorial.html#page=agent-learning-plan.html', '001 · Agent 开发学习计划 · 知识点清单'],
-    ['chapter-00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
-    ['chapter-01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
-    ['chapter-02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
-    ['chapter-03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
-    ['chapter-04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
-    ['chapter-05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
-    ['chapter-06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
+    ['00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
+    ['01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
+    ['02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
+    ['03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
+    ['04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
+    ['05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
+    ['06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
   ];
   const brand = inner.querySelector('.report-brand');
   const actions = inner.querySelector('.report-topbar-actions');

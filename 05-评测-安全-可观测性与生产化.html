@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f6f1">
-  <meta name="description" content="从手写可控工具循环开始，建立管理状态、工具、权限与预算的 Harness；通过 DeepSeek Harness 源码案例理解插件、事件日志、typed stream、安全沙箱和工程测试，再逐步加入审批、幂等和远程工具协议。">
-  <title>第 2 章 · 单 Agent 工具循环与 MCP｜Agent 开发学习教程</title>
+  <meta name="description" content="把质量、安全、成本和可靠性变成持续门禁，让系统可部署、可追踪、可降级并可回滚。">
+  <title>第 5 章 · 评测、安全、可观测性与生产化｜Agent 开发学习教程</title>
   <style data-bundled="agent-learning-base.css">:root{
   --bg:#0d1117;--panel:#161b22;--panel-2:#1c2230;--border:#30363d;
   --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--good:#3fb950;
@@ -3334,123 +3334,30 @@ html[data-theme="dark"] body.warm-sage.report-doc .block.accept h3{color:#82c7ff
 html[data-theme="dark"] body.warm-sage.report-doc .block.experience h3{color:#c4b5fd}
 </style>
 <style data-directory-overrides>
-body.warm-sage.report-doc .toc-list li > a {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-body.warm-sage.report-doc .toc-list li > a .num,
-body.warm-sage.report-doc .toc-list li > a .toc-status {
-  flex: 0 0 auto;
-}
-body.warm-sage.report-doc .toc-list li > a .toc-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-body.warm-sage.report-doc .toc-reference-item .toc-status {
-  color: #3d7ba6;
-  border-color: #3d7ba6;
-}
+body.warm-sage.report-doc .toc-list li > a { display:flex; align-items:center; min-width:0; overflow:hidden; white-space:nowrap; }
+body.warm-sage.report-doc .toc-list li > a .num, body.warm-sage.report-doc .toc-list li > a .toc-status { flex:0 0 auto; }
+body.warm-sage.report-doc .toc-list li > a .toc-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.warm-sage.report-doc .toc-reference-item .toc-status { color:#3d7ba6; border-color:#3d7ba6; }
 body.warm-sage.report-doc .toc-status { display:inline-grid; place-items:center; width:22px; height:18px; margin-right:5px; border:1px solid var(--report-line); border-radius:6px; color:var(--report-muted); font-size:.62rem; font-weight:800; line-height:1; }
 body.warm-sage.report-doc .toc-status[data-status="1"] { color:#c98a1b; border-color:#c98a1b; }
 body.warm-sage.report-doc .toc-status[data-status="2"] { color:#8a63d2; border-color:#8a63d2; }
 body.warm-sage.report-doc .toc-status[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; background:color-mix(in srgb,#2f8f5b 12%,transparent); }
-body.warm-sage.report-doc .chapter-references {
-  grid-column: 1 / -1;
-  grid-row: auto;
-  scroll-margin-top: 100px;
-}
-body.warm-sage.report-doc .chapter-hero,
-body.warm-sage.report-doc .lesson {
-  position: relative;
-}
-body.warm-sage.report-doc .stage-status {
-  position: absolute;
-  top: clamp(20px, 2.5vw, 34px);
-  right: clamp(20px, 2.5vw, 34px);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border: 1px solid var(--report-line);
-  border-radius: 9px;
-  background: var(--report-surface-2);
-  color: var(--report-muted);
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-body.warm-sage.report-doc .stage-status::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--report-muted);
-  content: "";
-}
-body.warm-sage.report-doc .stage-status[data-status="1"] { color: #c98a1b; border-color: #c98a1b; }
-body.warm-sage.report-doc .stage-status[data-status="1"]::before { background: #c98a1b; }
-body.warm-sage.report-doc .stage-status[data-status="2"] { color: #8a63d2; border-color: #8a63d2; }
-body.warm-sage.report-doc .stage-status[data-status="2"]::before { background: #8a63d2; }
-body.warm-sage.report-doc .stage-status[data-status="3"] { color: #2f8f5b; border-color: #2f8f5b; }
-body.warm-sage.report-doc .stage-status[data-status="3"]::before { background: #2f8f5b; }
-body.warm-sage.report-doc .lesson-status-badge {
-  position: absolute;
-  top: clamp(20px, 2vw, 32px);
-  right: clamp(20px, 2vw, 32px);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 5px 9px;
-  border: 1px solid var(--report-line);
-  border-radius: 8px;
-  background: var(--report-surface-2);
-  color: var(--report-muted);
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-body.warm-sage.report-doc .lesson-status-badge:hover,
-body.warm-sage.report-doc .lesson-status-badge:focus-visible {
-  border-color: var(--report-brand);
-  color: var(--report-brand);
-}
-body.warm-sage.report-doc .lesson-status-badge::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--report-muted);
-  content: "";
-}
-body.warm-sage.report-doc .lesson-status-badge[data-status="1"] { color: #c98a1b; border-color: #c98a1b; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="1"]::before { background: #c98a1b; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="2"] { color: #8a63d2; border-color: #8a63d2; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="2"]::before { background: #8a63d2; }
-body.warm-sage.report-doc .lesson-status-badge[data-status="3"] { color: #2f8f5b; border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 12%, var(--report-surface-2)); }
-body.warm-sage.report-doc .lesson-status-badge[data-status="3"]::before { background: #2f8f5b; }
-body.warm-sage.report-doc .lesson > h2,
-body.warm-sage.report-doc .lesson > .summary { padding-right: 150px; }
-@media (min-width: 761px) {
-  body.warm-sage.report-doc .shell { width:min(2240px,100%); grid-template-columns:minmax(0,1fr) clamp(196px,20vw,230px); column-gap:clamp(16px,2vw,36px); padding:clamp(16px,2vw,36px) clamp(16px,2vw,36px) 96px; }
-  body.warm-sage.report-doc .toc { grid-column:2; grid-row:3; position:sticky; top:100px; margin:0; padding:3px 0 12px 18px; border:0; border-left:1px solid var(--report-line); border-radius:0; background:transparent; }
-  body.warm-sage.report-doc main, body.warm-sage.report-doc .lesson-pagination { grid-column:1; grid-row:3; width:min(1680px,100%); max-width:1680px; }
-  body.warm-sage.report-doc.stage-index-page .toc, body.warm-sage.report-doc.stage-index-page main { grid-row:3; }
-  body.warm-sage.report-doc.single-lesson-page .toc, body.warm-sage.report-doc.single-lesson-page main, body.warm-sage.report-doc.single-lesson-page .lesson-pagination { grid-row:4; }
-}
-@media (max-width: 760px) {
-  body.warm-sage.report-doc .shell { grid-template-columns: minmax(0, 1fr); width: 100%; padding: 16px 16px 72px; }
-  body.warm-sage.report-doc .toc { display: none; }
-  body.warm-sage.report-doc .stage-status { position: static; margin-top: 14px; }
-  body.warm-sage.report-doc .lesson-status-badge { top: 16px; right: 14px; min-height: 27px; padding: 4px 7px; font-size: 0.65rem; }
-  body.warm-sage.report-doc .lesson > h2,
-  body.warm-sage.report-doc .lesson > .summary { padding-right: 92px; }
-}
+body.warm-sage.report-doc .chapter-references { grid-column:1 / -1; grid-row:auto; scroll-margin-top:100px; }
+body.warm-sage.report-doc .chapter-hero, body.warm-sage.report-doc .lesson { position:relative; }
+body.warm-sage.report-doc .stage-status { position:absolute; top:clamp(20px,2.5vw,34px); right:clamp(20px,2.5vw,34px); z-index:2; display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid var(--report-line); border-radius:9px; background:var(--report-surface-2); color:var(--report-muted); font-size:.75rem; font-weight:800; }
+body.warm-sage.report-doc .stage-status::before { width:7px; height:7px; border-radius:50%; background:var(--report-muted); content:""; }
+body.warm-sage.report-doc .stage-status[data-status="1"] { color:#c98a1b; border-color:#c98a1b; } body.warm-sage.report-doc .stage-status[data-status="1"]::before { background:#c98a1b; }
+body.warm-sage.report-doc .stage-status[data-status="2"] { color:#8a63d2; border-color:#8a63d2; } body.warm-sage.report-doc .stage-status[data-status="2"]::before { background:#8a63d2; }
+body.warm-sage.report-doc .stage-status[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; } body.warm-sage.report-doc .stage-status[data-status="3"]::before { background:#2f8f5b; }
+body.warm-sage.report-doc .lesson-status-badge { position:absolute; top:clamp(20px,2vw,32px); right:clamp(20px,2vw,32px); z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:5px 9px; border:1px solid var(--report-line); border-radius:8px; background:var(--report-surface-2); color:var(--report-muted); font:inherit; font-size:.7rem; font-weight:800; cursor:pointer; }
+body.warm-sage.report-doc .lesson-status-badge:hover, body.warm-sage.report-doc .lesson-status-badge:focus-visible { border-color:var(--report-brand); color:var(--report-brand); }
+body.warm-sage.report-doc .lesson-status-badge::before { width:7px; height:7px; border-radius:50%; background:var(--report-muted); content:""; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="1"] { color:#c98a1b; border-color:#c98a1b; } body.warm-sage.report-doc .lesson-status-badge[data-status="1"]::before { background:#c98a1b; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="2"] { color:#8a63d2; border-color:#8a63d2; } body.warm-sage.report-doc .lesson-status-badge[data-status="2"]::before { background:#8a63d2; }
+body.warm-sage.report-doc .lesson-status-badge[data-status="3"] { color:#2f8f5b; border-color:#2f8f5b; background:color-mix(in srgb,#2f8f5b 12%,var(--report-surface-2)); } body.warm-sage.report-doc .lesson-status-badge[data-status="3"]::before { background:#2f8f5b; }
+body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .summary { padding-right:150px; }
+@media (min-width:761px) { body.warm-sage.report-doc .shell { width:min(2240px,100%); grid-template-columns:minmax(0,1fr) clamp(196px,20vw,230px); column-gap:clamp(16px,2vw,36px); padding:clamp(16px,2vw,36px) clamp(16px,2vw,36px) 96px; } body.warm-sage.report-doc .toc { grid-column:2; grid-row:3; position:sticky; top:100px; margin:0; padding:3px 0 12px 18px; border:0; border-left:1px solid var(--report-line); border-radius:0; background:transparent; } body.warm-sage.report-doc main, body.warm-sage.report-doc .lesson-pagination { grid-column:1; grid-row:3; width:min(1680px,100%); max-width:1680px; } body.warm-sage.report-doc.stage-index-page .toc, body.warm-sage.report-doc.stage-index-page main { grid-row:3; } body.warm-sage.report-doc.single-lesson-page .toc, body.warm-sage.report-doc.single-lesson-page main, body.warm-sage.report-doc.single-lesson-page .lesson-pagination { grid-row:4; } }
+@media (max-width:760px) { body.warm-sage.report-doc .shell { grid-template-columns:minmax(0,1fr); width:100%; padding:16px 16px 72px; } body.warm-sage.report-doc .toc { display:none; } body.warm-sage.report-doc .stage-status { position:static; margin-top:14px; } body.warm-sage.report-doc .lesson-status-badge { top:16px; right:14px; min-height:27px; padding:4px 7px; font-size:.65rem; } body.warm-sage.report-doc .lesson > h2, body.warm-sage.report-doc .lesson > .summary { padding-right:92px; } }
 </style>
 <!-- Keep the learning guide and references in the content column; the directory owns the right rail. -->
 <style data-column-layout-fix>
@@ -3466,7 +3373,7 @@ body.warm-sage.report-doc .lesson > .summary { padding-right: 150px; }
   }
 }
 </style>
-+<style data-chapter-topbar>
+<style data-chapter-topbar>
 body.warm-sage.report-doc .report-topbar-inner {
   display: grid;
   grid-template-columns: 76px minmax(290px, 1fr) minmax(520px, 1.45fr);
@@ -3639,12 +3546,12 @@ html[data-theme="dark"] body.warm-sage.report-doc .report-print {
     <div class="topbar-inner">
       <a class="course-home" href="agent-tutorial.html#page=agent-learning-plan.html"><span>AGENT LEARNING</span><strong>开发教程</strong></a>
       <a class="back" href="agent-tutorial.html#page=agent-learning-plan.html">← 返回学习总览</a>
-      <nav class="stage-nav" aria-label="章节导航"><a href="chapter-00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="chapter-01-LLM-API与上下文工程.html" aria-label="阶段 1">1</a><a href="chapter-02-单Agent工具循环与MCP.html" aria-label="阶段 2" aria-current="page">2</a><a href="chapter-03-RAG与记忆.html" aria-label="阶段 3">3</a><a href="chapter-04-状态化编排与可选多Agent.html" aria-label="阶段 4">4</a><a href="chapter-05-评测-安全-可观测性与生产化.html" aria-label="阶段 5">5</a><a href="chapter-06-毕业项目.html" aria-label="阶段 6">6</a></nav>
+      <nav class="stage-nav" aria-label="章节导航"><a href="00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="01-LLM-API与上下文工程.html" aria-label="阶段 1">1</a><a href="02-单Agent工具循环与MCP.html" aria-label="阶段 2">2</a><a href="03-RAG与记忆.html" aria-label="阶段 3">3</a><a href="04-状态化编排与可选多Agent.html" aria-label="阶段 4">4</a><a href="05-评测-安全-可观测性与生产化.html" aria-label="阶段 5" aria-current="page">5</a><a href="06-毕业项目.html" aria-label="阶段 6">6</a></nav>
     </div>
   </header>
   <div class="shell" id="knowledge-root"></div>
   <script>
-    window.AGENT_KNOWLEDGE_STAGE = 2;
+    window.AGENT_KNOWLEDGE_STAGE = 5;
     window.AGENT_KNOWLEDGE_LESSON = '';
     window.AGENT_KNOWLEDGE_INDEX_ONLY = false;
     window.AGENT_KNOWLEDGE_BASE = '';
@@ -6432,22 +6339,25 @@ for variant in variants:
   updateProgress();
 })();
 </script>
-+<script data-chapter-topbar-enhancement>
+<script data-chapter-topbar-enhancement>
 (function(){
   const body = document.body;
   const inner = body && body.querySelector(':scope > .report-topbar .report-topbar-inner');
   if(!inner) return;
 
   const stageNo = Number(window.AGENT_KNOWLEDGE_STAGE) || 0;
+  const stage = window.AGENT_KNOWLEDGE && window.AGENT_KNOWLEDGE.stages
+    ? window.AGENT_KNOWLEDGE.stages[stageNo]
+    : null;
   const pages = [
     ['agent-tutorial.html#page=agent-learning-plan.html', '001 · Agent 开发学习计划 · 知识点清单'],
-    ['chapter-00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
-    ['chapter-01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
-    ['chapter-02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
-    ['chapter-03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
-    ['chapter-04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
-    ['chapter-05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
-    ['chapter-06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
+    ['00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
+    ['01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
+    ['02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
+    ['03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
+    ['04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
+    ['05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
+    ['06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
   ];
   const brand = inner.querySelector('.report-brand');
   const actions = inner.querySelector('.report-topbar-actions');
@@ -6480,7 +6390,9 @@ for variant in variants:
     picker.append(option);
   });
   picker.addEventListener('change', () => {
-    window.location.href = picker.value;
+    const value = picker.value;
+    if(value.startsWith('agent-tutorial.html#')) window.location.href = value;
+    else window.location.href = value;
   });
 
   const search = document.createElement('input');

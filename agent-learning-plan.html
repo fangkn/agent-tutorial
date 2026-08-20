@@ -225,7 +225,7 @@
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">KN</span></div>
     <div class="brand-summary" aria-label="教程简介"><span class="brand-summary-kicker">AGENT DEVELOPMENT · COMPLETE LEARNING PATH</span><strong>Agent 开发学习教程</strong><p>从工程基础到生产级智能体，系统掌握 LLM API、工具调用、MCP、RAG、记忆、编排、评测、安全与上线交付。</p></div>
-    <label class="page-picker" aria-label="选择内嵌页面"><select id="pageSelect"><option value="agent-learning-plan.html" selected>001 · Agent 开发学习计划 · 知识点清单</option><option value="chapter-00-问题定义与工程基础.html">002 · 第 0 章 · 问题定义与工程基础｜Agent 开发学习教程</option><option value="chapter-01-LLM-API与上下文工程.html">003 · 第 1 章 · LLM API 与上下文工程｜Agent 开发学习教程</option><option value="chapter-02-单Agent工具循环与MCP.html">004 · 第 2 章 · 单 Agent 工具循环与 MCP｜Agent 开发学习教程</option><option value="chapter-03-RAG与记忆.html">005 · 第 3 章 · RAG 与记忆｜Agent 开发学习教程</option><option value="chapter-04-状态化编排与可选多Agent.html">006 · 第 4 章 · 状态化编排与可选多 Agent｜Agent 开发学习教程</option><option value="chapter-05-评测-安全-可观测性与生产化.html">007 · 第 5 章 · 评测、安全、可观测性与生产化｜Agent 开发学习教程</option><option value="chapter-06-毕业项目.html">008 · 第 6 章 · 毕业项目｜Agent 开发学习教程</option></select></label>
+    <label class="page-picker" aria-label="选择内嵌页面"><select id="pageSelect"><option value="agent-learning-plan.html" selected>001 · Agent 开发学习计划 · 知识点清单</option><option value="00-问题定义与工程基础.html">002 · 第 0 章 · 问题定义与工程基础｜Agent 开发学习教程</option><option value="01-LLM-API与上下文工程.html">003 · 第 1 章 · LLM API 与上下文工程｜Agent 开发学习教程</option><option value="02-单Agent工具循环与MCP.html">004 · 第 2 章 · 单 Agent 工具循环与 MCP｜Agent 开发学习教程</option><option value="03-RAG与记忆.html">005 · 第 3 章 · RAG 与记忆｜Agent 开发学习教程</option><option value="04-状态化编排与可选多Agent.html">006 · 第 4 章 · 状态化编排与可选多 Agent｜Agent 开发学习教程</option><option value="05-评测-安全-可观测性与生产化.html">007 · 第 5 章 · 评测、安全、可观测性与生产化｜Agent 开发学习教程</option><option value="06-毕业项目.html">008 · 第 6 章 · 毕业项目｜Agent 开发学习教程</option></select></label>
     <div class="top-search"><label class="sr-only" for="pageSearch">搜索教程</label><input id="pageSearch" type="search" placeholder="搜索教程……" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="topSearchMenu"><div class="top-search-menu" id="topSearchMenu" role="listbox" aria-label="教程搜索结果" hidden></div></div>
     <div class="actions"><button class="button theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色模式" aria-pressed="true">浅色模式</button><button class="button print" id="printButton" type="button">打印</button></div>
   </header>
@@ -273,13 +273,13 @@
       const THEME_KEY = 'agent_plan_theme_v1';
       const STATUS_LABELS = ['未开始', '进行中', '挂起', '完成'];
       const STAGES = [
-        { no: 0, title: '问题定义与工程基础', total: 17, duration: '2 周', summary: '先判断是否真的需要 Agent，再建立可测试、可观测的 Python 工程底座。', file: 'chapter-00-问题定义与工程基础.html' },
-        { no: 1, title: 'LLM API 与上下文工程', total: 15, duration: '2–3 周', summary: '掌握现代 API、流式与状态、结构化输出、上下文预算、提示与模型选择。', file: 'chapter-01-LLM-API与上下文工程.html' },
-        { no: 2, title: '单 Agent 工具循环与 MCP', total: 12, duration: '2–3 周', summary: '先手写循环，再建立 Harness，逐步加入工具权限、预算、筹等、审批和互操作。', file: 'chapter-02-单Agent工具循环与MCP.html' },
-        { no: 3, title: 'RAG 与记忆', total: 13, duration: '3 周', summary: '围绕数据摄取、混合检索、引用拒答、权限过滤和记忆生命周期建立可靠上下文。', file: 'chapter-03-RAG与记忆.html' },
-        { no: 4, title: '状态化编排与可选多 Agent', total: 19, duration: '4 周', summary: '从显式状态机、恢复和幂等出发，再判断多 Agent 是否真的带来收益。', file: 'chapter-04-状态化编排与可选多Agent.html' },
-        { no: 5, title: '评测、安全、可观测性与生产化', total: 17, duration: '4 周', summary: '把质量、风险、延迟、成本和审计变成持续运行的质量门禁与上线条件。', file: 'chapter-05-评测-安全-可观测性与生产化.html' },
-        { no: 6, title: '毕业项目', total: 12, duration: '3 周', summary: '把前六阶段合并成一个有边界、有证据、有回滚路径的生产级 Agent 项目。', file: 'chapter-06-毕业项目.html' }
+        { no: 0, title: '问题定义与工程基础', total: 17, duration: '2 周', summary: '先判断是否真的需要 Agent，再建立可测试、可观测的 Python 工程底座。', file: '00-问题定义与工程基础.html' },
+        { no: 1, title: 'LLM API 与上下文工程', total: 15, duration: '2–3 周', summary: '掌握现代 API、流式与状态、结构化输出、上下文预算、提示与模型选择。', file: '01-LLM-API与上下文工程.html' },
+        { no: 2, title: '单 Agent 工具循环与 MCP', total: 12, duration: '2–3 周', summary: '先手写循环，再建立 Harness，逐步加入工具权限、预算、筹等、审批和互操作。', file: '02-单Agent工具循环与MCP.html' },
+        { no: 3, title: 'RAG 与记忆', total: 13, duration: '3 周', summary: '围绕数据摄取、混合检索、引用拒答、权限过滤和记忆生命周期建立可靠上下文。', file: '03-RAG与记忆.html' },
+        { no: 4, title: '状态化编排与可选多 Agent', total: 19, duration: '4 周', summary: '从显式状态机、恢复和幂等出发，再判断多 Agent 是否真的带来收益。', file: '04-状态化编排与可选多Agent.html' },
+        { no: 5, title: '评测、安全、可观测性与生产化', total: 17, duration: '4 周', summary: '把质量、风险、延迟、成本和审计变成持续运行的质量门禁与上线条件。', file: '05-评测-安全-可观测性与生产化.html' },
+        { no: 6, title: '毕业项目', total: 12, duration: '3 周', summary: '把前六阶段合并成一个有边界、有证据、有回滚路径的生产级 Agent 项目。', file: '06-毕业项目.html' }
       ];
       const totalLessons = STAGES.reduce((sum, stage) => sum + stage.total, 0);
       const $ = selector => document.querySelector(selector);

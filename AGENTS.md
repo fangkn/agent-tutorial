@@ -17,6 +17,7 @@ description: 维护和修改 `agent-learning.html` 及 Agent Learning 初学者�
 - 删除现有内容有询问并得到肯定的回答才行。
 - 以追加或更新内容为主。
 - 不要再改 agent-tutorial.html 文件。
+- 章节 HTML 文件统一使用 `00-标题.html` 至 `06-标题.html` 命名，不再使用 `chapter-` 前缀；新增或重命名章节时同步更新其他文件中的引用。
 
 
 ## 开始前

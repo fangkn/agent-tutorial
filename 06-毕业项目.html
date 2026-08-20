@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f6f1">
-  <meta name="description" content="建立可恢复的状态机与长任务执行，再用严格消息协议和量化门槛决定是否拆分多 Agent。">
-  <title>第 4 章 · 状态化编排与可选多 Agent｜Agent 开发学习教程</title>
+  <meta name="description" content="以真实需求为中心，用基线、评测、威胁模型和运维保障交付一个小而完整的生产级 Agent。">
+  <title>第 6 章 · 毕业项目｜Agent 开发学习教程</title>
   <style data-bundled="agent-learning-base.css">:root{
   --bg:#0d1117;--panel:#161b22;--panel-2:#1c2230;--border:#30363d;
   --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--good:#3fb950;
@@ -3546,12 +3546,12 @@ html[data-theme="dark"] body.warm-sage.report-doc .report-print {
     <div class="topbar-inner">
       <a class="course-home" href="agent-tutorial.html#page=agent-learning-plan.html"><span>AGENT LEARNING</span><strong>开发教程</strong></a>
       <a class="back" href="agent-tutorial.html#page=agent-learning-plan.html">← 返回学习总览</a>
-      <nav class="stage-nav" aria-label="章节导航"><a href="chapter-00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="chapter-01-LLM-API与上下文工程.html" aria-label="阶段 1">1</a><a href="chapter-02-单Agent工具循环与MCP.html" aria-label="阶段 2">2</a><a href="chapter-03-RAG与记忆.html" aria-label="阶段 3">3</a><a href="chapter-04-状态化编排与可选多Agent.html" aria-label="阶段 4" aria-current="page">4</a><a href="chapter-05-评测-安全-可观测性与生产化.html" aria-label="阶段 5">5</a><a href="chapter-06-毕业项目.html" aria-label="阶段 6">6</a></nav>
+      <nav class="stage-nav" aria-label="章节导航"><a href="00-问题定义与工程基础.html" aria-label="阶段 0">0</a><a href="01-LLM-API与上下文工程.html" aria-label="阶段 1">1</a><a href="02-单Agent工具循环与MCP.html" aria-label="阶段 2">2</a><a href="03-RAG与记忆.html" aria-label="阶段 3">3</a><a href="04-状态化编排与可选多Agent.html" aria-label="阶段 4">4</a><a href="05-评测-安全-可观测性与生产化.html" aria-label="阶段 5">5</a><a href="06-毕业项目.html" aria-label="阶段 6" aria-current="page">6</a></nav>
     </div>
   </header>
   <div class="shell" id="knowledge-root"></div>
   <script>
-    window.AGENT_KNOWLEDGE_STAGE = 4;
+    window.AGENT_KNOWLEDGE_STAGE = 6;
     window.AGENT_KNOWLEDGE_LESSON = '';
     window.AGENT_KNOWLEDGE_INDEX_ONLY = false;
     window.AGENT_KNOWLEDGE_BASE = '';
@@ -6348,13 +6348,13 @@ for variant in variants:
   const stageNo = Number(window.AGENT_KNOWLEDGE_STAGE) || 0;
   const pages = [
     ['agent-tutorial.html#page=agent-learning-plan.html', '001 · Agent 开发学习计划 · 知识点清单'],
-    ['chapter-00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
-    ['chapter-01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
-    ['chapter-02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
-    ['chapter-03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
-    ['chapter-04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
-    ['chapter-05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
-    ['chapter-06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
+    ['00-问题定义与工程基础.html', '002 · 第 0 章 · 问题定义与工程基础'],
+    ['01-LLM-API与上下文工程.html', '003 · 第 1 章 · LLM API 与上下文工程'],
+    ['02-单Agent工具循环与MCP.html', '004 · 第 2 章 · 单 Agent 工具循环与 MCP'],
+    ['03-RAG与记忆.html', '005 · 第 3 章 · RAG 与记忆'],
+    ['04-状态化编排与可选多Agent.html', '006 · 第 4 章 · 状态化编排与可选多 Agent'],
+    ['05-评测-安全-可观测性与生产化.html', '007 · 第 5 章 · 评测、安全、可观测性与生产化'],
+    ['06-毕业项目.html', '008 · 第 6 章 · 毕业项目']
   ];
   const brand = inner.querySelector('.report-brand');
   const actions = inner.querySelector('.report-topbar-actions');
