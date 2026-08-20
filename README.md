@@ -25,6 +25,9 @@ agent-tutorial/
 │   ├── streaming_output_demo.py    # 流式事件、增量拼接、工具参数分片与取消 Demo（零依赖）
 │   ├── streaming_output_demo.md    # 流式 Demo 的执行逻辑说明
 │   ├── test_streaming_output_demo.py # 流式 Demo 单元测试
+│   ├── retry_tolerance_demo.py     # 最多三次的模型调用重试与容错 Demo（零依赖）
+│   ├── retry_tolerance_demo.md     # 重试 Demo 的执行逻辑说明
+│   ├── test_retry_tolerance_demo.py # 重试 Demo 单元测试
 │   └── llm-api-playground/         # LLM API 协议切换 Playground（零依赖 Python 服务端）
 │       └── server.py
 └── AGENTS.md                       # 教程与笔记维护规则
@@ -138,7 +141,28 @@ Demo 只负责收集模型提出的工具调用参数，不会执行天气工具
 
 ---
 
-### 3. LLM API 协议切换 Playground
+### 3. 重试与容错 Demo
+
+文件：`source/retry_tolerance_demo.py`
+
+**作用**：用最多三次的模型调用包装器演示四条路径：429 遵守 `Retry-After` 后成功、400 参数错误立即失败、持续超时达到三次上限，以及退避等待期间的用户取消。默认完全使用 mock，不访问网络，也不需要 API Key。
+
+说明文档：`source/retry_tolerance_demo.md`。
+
+```bash
+# 依次运行四条路径
+python source/retry_tolerance_demo.py
+
+# 只运行一条路径
+python source/retry_tolerance_demo.py --scenario timeout
+
+# 运行单元测试
+python -m unittest source/test_retry_tolerance_demo.py
+```
+
+---
+
+### 4. LLM API 协议切换 Playground
 
 文件：`source/llm-api-playground/server.py`
 
