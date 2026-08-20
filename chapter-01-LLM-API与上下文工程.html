@@ -3198,6 +3198,14 @@ body.warm-sage .lesson-hero-brief p {
   line-height: 1.72;
 }
 
+@media (min-width: 921px) {
+  body.warm-sage.report-doc #p1-1 > .summary,
+  body.warm-sage.report-doc #p1-2 > .summary {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 body.warm-sage .lesson-status-control {
   position: absolute;
   top: 24px;
@@ -3559,6 +3567,13 @@ body.warm-sage.report-doc .shell > .guide > .guide-points {
   gap: 4px 24px;
 }
 
+body.warm-sage.report-doc .shell > .guide > .guide-points li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
 body.warm-sage.report-doc .toc-status {
   display: inline-grid;
   place-items: center;
@@ -3603,7 +3618,73 @@ body.warm-sage.report-doc .code-panel pre {
   border-radius: 0;
 }
 
+body.warm-sage.report-doc .code-panel .py-keyword { color: #9bd6ff; font-weight: 750; }
+body.warm-sage.report-doc .code-panel .py-string { color: #f4c98b; }
+body.warm-sage.report-doc .code-panel .py-comment { color: #8fb39a; font-style: italic; }
+body.warm-sage.report-doc .code-panel .py-number { color: #d7a5ff; }
+body.warm-sage.report-doc .code-panel .py-constant { color: #8de2c0; font-weight: 700; }
+body.warm-sage.report-doc .code-panel .py-function { color: #83c7ff; }
+
+body.warm-sage.report-doc .example {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .example h3 {
+  padding: 0 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--report-text);
+}
+
+body.warm-sage.report-doc .diagram-block {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .diagram-block h3 {
+  margin: 0;
+  padding: 0 0 12px;
+  border: 0;
+  color: #dff3e5;
+  font-size: 16px;
+}
+
+body.warm-sage.report-doc .diagram-figure {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  background: transparent;
+}
+
+body.warm-sage.report-doc .diagram-figure img {
+  display: block;
+  width: min(100%, 1200px);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid #315541;
+  border-radius: 12px;
+}
+
+body.warm-sage.report-doc .diagram-figure figcaption {
+  margin: 12px auto 0;
+  max-width: 1200px;
+  color: #9fc4ae;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
 @media (max-width: 760px) {
+  body.warm-sage.report-doc .diagram-figure img {
+    width: 720px;
+    max-width: none;
+    margin: 0;
+  }
+
   body.warm-sage.report-doc .shell > .guide > .guide-points {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4686,19 +4767,108 @@ warn_unreachable = true
       experience:[
         '每个进程复用一个客户端和连接池，不要每次请求都重新创建；为连接、读取和总耗时设置明确上限。',
         '日志记录本地 trace_id、供应商 request id、模型、耗时和 token，绝不记录 key、Authorization 或完整敏感输入。',
-        '上线前主动测试错误 key、429、超时和断网；成功调用只是最容易的一条路径。'
+        '上线前主动测试错误 key、429 Too Many Requests（表示请求太频繁，超过服务商的速率限制，也叫限流）、超时和断网；成功调用只是最容易的一条路径。'
       ],
-      exampleTitle:'OpenAI Responses API 最小调用',
-      example:`import os
-from openai import OpenAI
+      exampleTitle:'DeepSeek 鉴权与调用 Demo：SDK、流式与裸 HTTP',
+      codeLanguage:'python',
+      example:`"""
+DeepSeek API 调用 Demo
 
-client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-response = client.responses.create(
-    model=os.environ["OPENAI_MODEL"],
-    input="用一句话解释什么是 Agent",
-)
-print(response.output_text)
-print(response.usage)`
+三种方式：
+1. OpenAI 兼容 SDK：推荐，代码最少
+2. OpenAI 兼容 SDK + stream=True：逐段输出
+3. requests 裸 HTTP：看清 Authorization 鉴权头
+
+安装依赖：
+    pip install -r source/requirements.txt
+
+设置密钥（不要写进代码或提交到 git）：
+    Linux/macOS: export DEEPSEEK_API_KEY="sk-xxxx"
+    Windows PowerShell: $env:DEEPSEEK_API_KEY="sk-xxxx"
+"""
+
+import os
+
+API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not API_KEY:
+    raise RuntimeError(
+        "未找到 DEEPSEEK_API_KEY。请先设置环境变量，"
+        "不要把 API key 写进源码、浏览器或日志。"
+    )
+
+BASE_URL = "https://api.deepseek.com"
+MODEL = "deepseek-chat"  # 推理模型可改为 deepseek-reasoner
+
+
+def call_with_openai_sdk():
+    """DeepSeek 与 OpenAI API 兼容，只需要替换 base_url。"""
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key=API_KEY,
+        base_url=BASE_URL,
+        timeout=30.0,
+    )
+    messages = [
+        {"role": "system", "content": "你是一个简洁友好的助手。"},
+        {"role": "user", "content": "用一句话解释什么是上下文工程。"},
+    ]
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+        temperature=0.7,
+        max_tokens=200,
+    )
+    print("[SDK] 回复：", response.choices[0].message.content)
+    print("[SDK] 用量：", response.usage)
+
+
+def call_with_openai_stream():
+    """同一个 SDK 开启流式输出，逐段读取 delta。"""
+    from openai import OpenAI
+
+    client = OpenAI(api_key=API_KEY, base_url=BASE_URL, timeout=30.0)
+    stream = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": "用三句话介绍 DeepSeek。"}],
+        stream=True,
+    )
+    print("[SDK 流式] ", end="", flush=True)
+    for chunk in stream:
+        delta = chunk.choices[0].delta.content or ""
+        print(delta, end="", flush=True)
+    print()
+
+
+def call_with_requests():
+    """不用 SDK，手动拼 HTTP 请求，观察 Bearer Token 鉴权。"""
+    import requests
+
+    url = BASE_URL + "/v1/chat/completions"
+    headers = {
+        # 鉴权发生在这里：服务端从 Authorization 头识别调用者
+        "Authorization": "Bearer " + API_KEY,
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {"role": "user", "content": "你好，用一句话证明你收到了我的请求。"}
+        ],
+        "temperature": 0.5,
+    }
+    response = requests.post(url, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 401 通常表示 key 无效或未正确传递
+    data = response.json()
+    print("[requests] 回复：", data["choices"][0]["message"]["content"])
+    print("[requests] 用量：", data.get("usage"))
+
+
+if __name__ == "__main__":
+    print("=== DeepSeek 调用 Demo ===")
+    call_with_openai_sdk()
+    call_with_requests()
+    call_with_openai_stream()`
     },
     'p1-2':{
       beginner:'不要把模型响应想成“一段文字”，更像一个快递箱：里面可能同时装着文本、工具调用、推理摘要、错误和用量信息。只取第一段文字，等于拆箱时把其他物品丢了。',
@@ -4713,6 +4883,11 @@ print(response.usage)`
         '为新增或未知 output type 写契约测试，避免 SDK 升级后页面看似正常但悄悄漏数据。'
       ],
       exampleTitle:'完整例子：查询天气并判断是否需要带伞',
+      diagram:{
+        src:'assest/weather-tool-call-flow.svg',
+        title:'步骤流程图：应用、模型与天气工具如何协作',
+        alt:'天气查询工具调用五步流程：用户请求、模型返回 function_call、应用执行天气工具、应用用同一个 call_id 回传结果、模型返回最终消息。'
+      },
       example:`用户输入：
 “帮我查一下杭州今天的天气。如果下雨，提醒我带伞。”
 
@@ -5833,6 +6008,28 @@ for variant in variants:
     ? `${currentLesson.title}｜阶段 ${stageNo} · Agent 开发详细教程`
     : `阶段 ${stageNo} · ${stage.title}｜Agent 开发详细教程`;
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const pythonKeywords = new Set(['and','as','assert','async','await','break','case','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','match','nonlocal','not','or','pass','raise','return','try','while','with','yield']);
+  const pythonConstants = new Set(['False','None','True']);
+  const highlightPython = source => {
+    const tokenPattern = /(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|#[^\n]*|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*)/g;
+    let html = '';
+    let lastIndex = 0;
+    let match;
+    while((match = tokenPattern.exec(String(source)))){
+      const token = match[0];
+      html += esc(String(source).slice(lastIndex, match.index));
+      let className = '';
+      if(token.startsWith('#')) className = 'comment';
+      else if(token.startsWith('"') || token.startsWith("'")) className = 'string';
+      else if(/^\d/.test(token)) className = 'number';
+      else if(pythonKeywords.has(token)) className = 'keyword';
+      else if(pythonConstants.has(token)) className = 'constant';
+      else if(/^\s*\(/.test(String(source).slice(match.index + token.length))) className = 'function';
+      html += className ? `<span class="py-${className}">${esc(token)}</span>` : esc(token);
+      lastIndex = match.index + token.length;
+    }
+    return html + esc(String(source).slice(lastIndex));
+  };
   const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
   const detailSteps = items => `<ol class="detail-steps">${items.map((item,index) => `<li><span>${String(index + 1).padStart(2,'0')}</span><p>${item}</p></li>`).join('')}</ol>`;
   const stageHref = number => {
@@ -6187,7 +6384,8 @@ for variant in variants:
           <div><h3>初学者先这样理解</h3><p>${item.beginner}</p></div>
         </section>
         <section class="block explanation"><h3>详细讲解</h3>${detailSteps(item.explanation)}</section>
-        ${item.example ? `<section class="example"><h3>${esc(item.exampleTitle || '最小示例')}</h3><div class="code-panel"><div class="code-label">示例代码 / 请求与返回</div><pre><code>${esc(item.example)}</code></pre></div></section>` : ''}
+        ${item.diagram ? `<section class="diagram-block"><h3>${esc(item.diagram.title || '步骤流程图')}</h3><figure class="diagram-figure"><img src="${esc(item.diagram.src)}" alt="${esc(item.diagram.alt || '步骤流程图')}"><figcaption>先看流程，再回到下面的结构化示例：模型只负责提出工具调用，应用负责执行工具，并使用 <code>call_id</code> 把结果配回原调用。</figcaption></figure></section>` : ''}
+        ${item.example ? `<section class="example"><h3>${esc(item.exampleTitle || '最小示例')}</h3><div class="code-panel"><div class="code-label">${item.codeLanguage === 'python' ? 'Python · ' : ''}示例代码 / 请求与返回</div><pre class="${item.codeLanguage ? `language-${esc(item.codeLanguage)}` : ''}"><code>${item.codeLanguage === 'python' ? highlightPython(item.example) : esc(item.example)}</code></pre></div></section>` : ''}
         ${layeringGuide}
         ${testingGuide}
         ${projectStudy}
@@ -6288,9 +6486,10 @@ for variant in variants:
   const storageKey = 'agent_plan_status_v1';
   const statusLabels = ['未开始', '进行中', '挂起', '完成'];
   const statusShortLabels = ['未', '中', '挂', '完'];
+  const defaultStatuses = { 'p1-1': 3, 'p1-2': 3 };
   const readStatuses = () => {
-    try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
-    catch(error) { return {}; }
+    try { return { ...defaultStatuses, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) }; }
+    catch(error) { return { ...defaultStatuses }; }
   };
   const normalizeStatus = value => {
     const number = Number(value);
@@ -6335,6 +6534,13 @@ for variant in variants:
     }
     return statuses;
   };
+  const initialStatuses = readStatuses();
+  if(initialStatuses['p1-1'] !== 3 || initialStatuses['p1-2'] !== 3){
+    initialStatuses['p1-1'] = 3;
+    initialStatuses['p1-2'] = 3;
+    try { localStorage.setItem(storageKey, JSON.stringify(initialStatuses)); }
+    catch(error) { /* Local progress may be unavailable in private previews. */ }
+  }
   syncStageProgress();
 
   root.querySelectorAll('[data-lesson-status-badge]').forEach(badge => {

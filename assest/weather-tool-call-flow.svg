@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1560" width="1200" height="1560" role="img" aria-labelledby="title desc">
+  <title id="title">天气查询工具调用五步流程</title>
+  <desc id="desc">用户请求经过应用、模型和天气工具，使用 call_id 关联工具调用与工具结果，最后生成带有天气事实的回答。</desc>
+  <style>
+    text { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif; }
+    .title { fill: #effaf2; font-size: 30px; font-weight: 750; }
+    .subtitle { fill: #a9c8b5; font-size: 16px; }
+    .step { fill: #8de2c0; font-size: 15px; font-weight: 750; letter-spacing: 1px; }
+    .node-title { fill: #effaf2; font-size: 22px; font-weight: 750; }
+    .node-copy { fill: #c6dfcf; font-size: 16px; }
+    .code { fill: #f4c98b; font-family: Consolas, "Cascadia Mono", monospace; font-size: 15px; }
+    .note { fill: #9fc4ae; font-size: 14px; }
+    .legend { fill: #b9d4c2; font-size: 14px; }
+  </style>
+  <defs>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="8" refX="10" refY="4" orient="auto">
+      <polygon points="0 0, 12 4, 0 8" fill="#83c7ff"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="12" markerHeight="8" refX="10" refY="4" orient="auto">
+      <polygon points="0 0, 12 4, 0 8" fill="#f0b26f"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#06110c" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1560" fill="#0e2119"/>
+  <text x="72" y="62" class="title">一次天气查询：模型如何调用工具并得到最终回答</text>
+  <text x="72" y="94" class="subtitle">重点看三件事：模型提出调用、应用执行工具、call_id 关联调用与结果。</text>
+
+  <path d="M600 320 V370" stroke="#83c7ff" stroke-width="3" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M600 565 V615" stroke="#83c7ff" stroke-width="3" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M600 810 V860" stroke="#f0b26f" stroke-width="3" fill="none" marker-end="url(#arrow-orange)"/>
+  <path d="M600 1055 V1105" stroke="#83c7ff" stroke-width="3" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M600 1300 V1360" stroke="#83c7ff" stroke-width="3" fill="none" marker-end="url(#arrow-blue)"/>
+
+  <path d="M600 145 V1360" stroke="#315541" stroke-width="2" stroke-dasharray="5 8" fill="none"/>
+
+  <g>
+    <circle cx="600" cy="230" r="28" fill="#173b35" stroke="#83c7ff" stroke-width="3"/>
+    <text x="600" y="237" text-anchor="middle" class="node-title" font-size="20">1</text>
+    <text x="110" y="206" class="step">应用 → 模型</text>
+    <text x="110" y="240" class="node-title">把用户消息交给模型</text>
+    <text x="110" y="273" class="code">role: "user"</text>
+    <text x="110" y="301" class="code">content: "查杭州天气；下雨就提醒带伞"</text>
+    <text x="670" y="240" class="note">自然语言先变成带 role 的消息结构。</text>
+  </g>
+
+  <g>
+    <circle cx="600" cy="475" r="28" fill="#24374a" stroke="#83c7ff" stroke-width="3"/>
+    <text x="600" y="482" text-anchor="middle" class="node-title" font-size="20">2</text>
+    <text x="670" y="451" class="step">模型 → 应用</text>
+    <text x="670" y="485" class="node-title">返回 function_call item</text>
+    <text x="670" y="518" class="code">type: "function_call"</text>
+    <text x="670" y="546" class="code">call_id: "call_weather_123"</text>
+    <text x="110" y="500" class="note">这还不是最终答案，应用要继续处理。</text>
+  </g>
+
+  <g>
+    <circle cx="600" cy="720" r="28" fill="#453323" stroke="#f0b26f" stroke-width="3"/>
+    <text x="600" y="727" text-anchor="middle" class="node-title" font-size="20">3</text>
+    <text x="110" y="696" class="step" fill="#f0b26f">应用执行工具</text>
+    <text x="110" y="730" class="node-title">调用真实天气服务</text>
+    <text x="110" y="763" class="code">get_weather("杭州", "today")</text>
+    <text x="110" y="791" class="code">weather: "小雨" · temperature_c: 18</text>
+    <text x="670" y="730" class="note">工具由应用执行，不是模型自己访问天气。</text>
+  </g>
+
+  <g>
+    <circle cx="600" cy="965" r="28" fill="#214238" stroke="#8de2c0" stroke-width="3"/>
+    <text x="600" y="972" text-anchor="middle" class="node-title" font-size="20">4</text>
+    <text x="670" y="941" class="step">应用 → 模型</text>
+    <text x="670" y="975" class="node-title">回传工具结果</text>
+    <text x="670" y="1008" class="code">type: "function_call_output"</text>
+    <text x="670" y="1036" class="code">call_id: "call_weather_123"</text>
+    <text x="110" y="990" class="note">必须用同一个 call_id 配对调用与结果。</text>
+  </g>
+
+  <g>
+    <circle cx="600" cy="1210" r="28" fill="#24374a" stroke="#83c7ff" stroke-width="3"/>
+    <text x="600" y="1217" text-anchor="middle" class="node-title" font-size="20">5</text>
+    <text x="110" y="1186" class="step">模型 → 用户</text>
+    <text x="110" y="1220" class="node-title">返回最终消息</text>
+    <text x="110" y="1253" class="code">杭州今天有小雨，约 18°C，出门记得带伞。</text>
+    <text x="670" y="1220" class="note">应用此时才把可读文本展示给用户。</text>
+  </g>
+
+  <g>
+    <rect x="100" y="1360" width="1000" height="105" rx="16" fill="#162e25" stroke="#315541" stroke-width="1.5"/>
+    <text x="132" y="1398" class="step">响应顶层还可能包含</text>
+    <text x="132" y="1432" class="code">status: "completed"</text>
+    <text x="390" y="1432" class="code">usage: { input_tokens: 186, output_tokens: 28 }</text>
+    <text x="132" y="1454" class="note">status 表示生命周期，usage 用于 token、费用和预算统计。</text>
+  </g>
+
+  <g transform="translate(100,1510)">
+    <line x1="0" y1="0" x2="34" y2="0" stroke="#83c7ff" stroke-width="3" marker-end="url(#arrow-blue)"/>
+    <text x="48" y="5" class="legend">主数据流</text>
+    <line x1="180" y1="0" x2="214" y2="0" stroke="#f0b26f" stroke-width="3" marker-end="url(#arrow-orange)"/>
+    <text x="228" y="5" class="legend">应用执行工具</text>
+    <text x="470" y="5" class="legend">关键规则：并行调用时靠 call_id 配对，不靠数组位置。</text>
+  </g>
+</svg>
