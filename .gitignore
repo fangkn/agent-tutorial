@@ -5,4 +5,5 @@
 .env
 source/__pycache__/
 source/.venv/
+.obsidian
 

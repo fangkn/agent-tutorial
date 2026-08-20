@@ -4,9 +4,9 @@
 
 本仓库包含：
 
-- `agent-tutorial.html` —— 教程正文（单文件、可直接用浏览器打开）。
+- `agent-learning-plan.md`、`00-标题.md` 至 `06-标题.md`、`01-01-标题.md` 至 `01-15-标题.md` 以及 Python 专题笔记 —— 适合 Obsidian/普通笔记阅读的学习计划、章节总览、小节笔记和基础语法笔记。
 - `source/` —— 可运行的源码示例，配合教程动手实践。
-- `agent-tutorial-skill/` —— 教程维护用的 Skill（改教程页面时使用）。
+- `AGENTS.md` —— 笔记维护规则。
 
 ---
 
@@ -14,15 +14,20 @@
 
 ```
 agent-tutorial/
-├── agent-tutorial.html              # 教程正文（浏览器直接打开）
+├── agent-learning-plan.md           # 学习路线笔记
+├── 00-标题.md … 06-标题.md           # 章节 Markdown 笔记
+├── 01-01-标题.md … 01-15-标题.md     # 第 1 章独立小节笔记
+├── Python-装饰器语法.md              # Python 初学者专题笔记
 ├── README.md                       # 本文件
 ├── requirements.txt                # DeepSeek Demo 依赖清单（openai + requests）
 ├── source/                         # 源码示例
 │   ├── deepseek_auth_demo.py       # DeepSeek 鉴权与调用 Demo（openai SDK + 裸 requests）
+│   ├── streaming_output_demo.py    # 流式事件、增量拼接、工具参数分片与取消 Demo（零依赖）
+│   ├── streaming_output_demo.md    # 流式 Demo 的执行逻辑说明
+│   ├── test_streaming_output_demo.py # 流式 Demo 单元测试
 │   └── llm-api-playground/         # LLM API 协议切换 Playground（零依赖 Python 服务端）
 │       └── server.py
-└── agent-tutorial-skill/
-    └── SKILL.md                    # 教程维护 Skill
+└── AGENTS.md                       # 教程与笔记维护规则
 ```
 
 ---
@@ -101,7 +106,39 @@ python deepseek_auth_demo.py
 
 ---
 
-### 2. LLM API 协议切换 Playground
+### 2. 流式输出事件 Demo
+
+文件：`source/streaming_output_demo.py`
+
+**作用**：用零依赖的 mock 事件演示流式状态机、文本增量、工具参数分片、usage、重复结束事件和取消。默认模式不需要 API Key；`--mode live` 可以连接 DeepSeek 或其他 OpenAI 兼容的 Chat Completions 流式接口。
+
+说明文档：`source/streaming_output_demo.md`，按执行顺序解释事件归一化、状态累加、SSE 解析、取消处理，以及当前 Demo 为什么不会真正执行工具。
+
+```bash
+cd source
+
+# 零依赖演示：观察文本片段、工具参数片段和最终状态
+python streaming_output_demo.py
+
+# 在第 5 个事件前模拟取消，验证取消路径
+python streaming_output_demo.py --cancel-after 5
+
+# 运行单元测试
+python -m unittest test_streaming_output_demo.py
+```
+
+连接真实接口（Key 只从环境变量读取）：
+
+```bash
+export DEEPSEEK_API_KEY="sk-xxxx"
+python streaming_output_demo.py --mode live
+```
+
+Demo 只负责收集模型提出的工具调用参数，不会执行天气工具；真实应用仍需自行完成权限校验、工具执行、超时、审计和取消时关闭上游连接。
+
+---
+
+### 3. LLM API 协议切换 Playground
 
 文件：`source/llm-api-playground/server.py`
 
@@ -160,5 +197,4 @@ curl -X POST http://localhost:3000/api/call \
 ## 运行小提示
 
 - 所有 Key 都通过环境变量或 `.env` 读取，提交代码前请确认 `.env` 与 `.venv/` 已被忽略（建议加入 `.gitignore`），避免泄露密钥与本机依赖。
-- 教程正文 `agent-tutorial.html` 是纯静态单文件，双击或用任意静态服务器打开即可，无需构建。
-- 修改教程页面时，应使用 `agent-tutorial-skill/`（Skill），以保持页面结构、目录与样式的一致性。
+- 笔记以 Markdown 为内容源，使用 Obsidian 或任意 Markdown 阅读器打开即可。
