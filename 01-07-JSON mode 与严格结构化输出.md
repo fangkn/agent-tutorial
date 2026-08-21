@@ -346,6 +346,23 @@ def handle_model_output(raw_text: str, actor: Actor) -> TicketDecision:
 - 说清哪些错误应该在解析、Schema、业务、权限或工具层失败。
 - 证明任意非法对象都不能直接触发写操作或高权限工具。
 
+## 可运行 Demo
+
+配套源码：[source/structured_output_demo.py](source/structured_output_demo.py)。它不用 API Key、不访问网络，也不会执行工具或写入数据库；每条 mock 输出都代表模型可能给出的原始文本。
+
+~~~bash
+# 依次观察：合法 JSON、Schema、业务规则和权限四层的通过或拒绝结果
+python3 source/structured_output_demo.py
+
+# 单独观察模型塞入未知字段时，为什么必须在 Schema 层拒绝
+python3 source/structured_output_demo.py --case schema-extra-field
+
+# 运行单元测试
+python3 -m unittest source.test_structured_output_demo -v
+~~~
+
+这个 Demo 的重点不是“让模型一定成功”，而是让每一层失败都能被明确识别，并在失败后停止在副作用之前。
+
 ## 参考资料
 
 - [[01-04-流式输出|01-04 · 流式输出]]
