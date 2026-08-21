@@ -1,0 +1,10 @@
+{
+  "id": "duplicate_charge_is_billing",
+  "input": "系统提示同一笔订阅费用扣了两次，我想申请退款。",
+  "expected_output": {
+    "category": "billing",
+    "reason": "重复扣费退款"
+  },
+  "why_this_example_exists": "与订单状态异常形成相邻边界对照，明确重复扣费属于计费问题。",
+  "contains_real_customer_data": false
+}

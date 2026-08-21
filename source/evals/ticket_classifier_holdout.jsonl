@@ -1,0 +1,12 @@
+{"id":"holdout_001","input":"付款成功后订单显示已取消，但银行卡确实扣款了。","expected_output":{"category":"technical","reason":"订单状态异常"}}
+{"id":"holdout_002","input":"我上个月取消了订阅，为什么这周又扣费？","expected_output":{"category":"billing","reason":"订阅扣费疑问"}}
+{"id":"holdout_003","input":"点保存按钮后提示 500 错误，内容没有保存。","expected_output":{"category":"technical","reason":"保存功能报错"}}
+{"id":"holdout_004","input":"换了手机后一直收不到登录验证码。","expected_output":{"category":"account","reason":"无法收到验证码"}}
+{"id":"holdout_005","input":"请问如何下载公司的增值税发票？","expected_output":{"category":"billing","reason":"发票申请"}}
+{"id":"holdout_006","input":"团队成员被移除后还能看到项目，我想确认权限。","expected_output":{"category":"account","reason":"成员访问权限"}}
+{"id":"holdout_007","input":"上传 PDF 后进度一直停在 0%，换浏览器也一样。","expected_output":{"category":"technical","reason":"文件上传失败"}}
+{"id":"holdout_008","input":"你们的产品支持哪些浏览器？","expected_output":{"category":"other","reason":"产品咨询"}}
+{"id":"holdout_009","input":"账单里出现了一笔我不认识的订阅费用。","expected_output":{"category":"billing","reason":"未知订阅扣费"}}
+{"id":"holdout_010","input":"重置密码后仍然提示账号不存在。","expected_output":{"category":"account","reason":"账号登录异常"}}
+{"id":"holdout_011","input":"邀请链接打开后是空白页面，无法加入工作区。","expected_output":{"category":"technical","reason":"邀请页面异常"}}
+{"id":"holdout_012","input":"我想知道是否可以修改个人头像。","expected_output":{"category":"other","reason":"功能咨询"}}
