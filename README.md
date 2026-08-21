@@ -29,6 +29,9 @@ agent-tutorial/
 │   ├── test_streaming_output_demo.py # 流式 Demo 单元测试
 │   ├── structured_output_demo.py   # JSON、Schema、业务规则与权限四层校验 Demo（零依赖）
 │   ├── test_structured_output_demo.py # 结构化输出 Demo 单元测试
+│   ├── stateful_api_demo.py        # 客户端历史与上一轮响应 ID 续接 Demo（零依赖）
+│   ├── stateful_api_demo.md        # 现代状态 API Demo 的代码解读
+│   ├── test_stateful_api_demo.py   # 现代状态 API Demo 单元测试
 │   ├── prompts/ticket_classifier/  # 可直接使用的 zero-shot / few-shot 工单分类 Prompt
 │   ├── evals/ticket_classifier_holdout.jsonl # 与示例隔离的工单分类评测集
 │   └── llm-api-playground/         # LLM API 协议切换 Playground（零依赖 Python 服务端）
@@ -167,7 +170,30 @@ python3 -m unittest test_structured_output_demo.py -v
 
 ---
 
-### 4. LLM API 协议切换 Playground
+### 4. 现代状态 API Demo
+
+文件：source/stateful_api_demo.py
+
+**作用**：用内存 mock 对比两种多轮交互方式：客户端自管完整历史，或应用保存上一轮响应 ID、默认只发送新输入。Demo 还会模拟旧 ID 被删除，展示为什么应用仍要保存本地恢复记录。
+
+~~~bash
+cd source
+
+# 同时运行两种模式，并观察旧响应 ID 失效后的恢复
+python3 stateful_api_demo.py
+
+# 只观察正常的响应 ID 续接
+python3 stateful_api_demo.py --mode previous-response-id --no-simulate-loss
+
+# 运行单元测试
+python3 -m unittest test_stateful_api_demo.py -v
+~~~
+
+逐步解读：[source/stateful_api_demo.md](source/stateful_api_demo.md)。这个 Demo 不调用模型、网络、工具或数据库。
+
+---
+
+### 5. LLM API 协议切换 Playground
 
 文件：`source/llm-api-playground/server.py`
 
