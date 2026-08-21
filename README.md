@@ -4,7 +4,7 @@
 
 本仓库包含：
 
-- `agent-learning-plan.md`、`00-标题.md` 至 `06-标题.md`、`01-01-标题.md` 至 `01-15-标题.md` 以及 Python 专题笔记 —— 适合 Obsidian/普通笔记阅读的学习计划、章节总览、小节笔记和基础语法笔记。
+- `agent-learning-plan.md`（含第 0 阶段汇总）、`01-标题.md` 至 `06-标题.md`、`00-01-标题.md` 至 `00-17-标题.md`、`01-01-标题.md` 至 `01-15-标题.md`、`02-01-标题.md` 至 `02-12-标题.md` 以及 Python 专题笔记 —— 适合 Obsidian/普通笔记阅读的学习计划、章节总览、小节笔记和基础语法笔记。
 - `source/` —— 可运行的源码示例，配合教程动手实践。
 - `AGENTS.md` —— 笔记维护规则。
 
@@ -15,8 +15,10 @@
 ```
 agent-tutorial/
 ├── agent-learning-plan.md           # 学习路线笔记
-├── 00-标题.md … 06-标题.md           # 章节 Markdown 笔记
+├── 01-标题.md … 06-标题.md           # 章节 Markdown 笔记
+├── 00-01-标题.md … 00-17-标题.md     # 第 0 章独立小节笔记
 ├── 01-01-标题.md … 01-15-标题.md     # 第 1 章独立小节笔记
+├── 02-01-标题.md … 02-12-标题.md     # 第 2 章独立小节笔记
 ├── Python-装饰器语法.md              # Python 初学者专题笔记
 ├── README.md                       # 本文件
 ├── requirements.txt                # DeepSeek Demo 依赖清单（openai + requests）
@@ -25,9 +27,13 @@ agent-tutorial/
 │   ├── streaming_output_demo.py    # 流式事件、增量拼接、工具参数分片与取消 Demo（零依赖）
 │   ├── streaming_output_demo.md    # 流式 Demo 的执行逻辑说明
 │   ├── test_streaming_output_demo.py # 流式 Demo 单元测试
-│   ├── retry_tolerance_demo.py     # 最多三次的模型调用重试与容错 Demo（零依赖）
-│   ├── retry_tolerance_demo.md     # 重试 Demo 的执行逻辑说明
-│   ├── test_retry_tolerance_demo.py # 重试 Demo 单元测试
+│   ├── structured_output_demo.py   # JSON、Schema、业务规则与权限四层校验 Demo（零依赖）
+│   ├── test_structured_output_demo.py # 结构化输出 Demo 单元测试
+│   ├── stateful_api_demo.py        # 客户端历史与上一轮响应 ID 续接 Demo（零依赖）
+│   ├── stateful_api_demo.md        # 现代状态 API Demo 的代码解读
+│   ├── test_stateful_api_demo.py   # 现代状态 API Demo 单元测试
+│   ├── prompts/ticket_classifier/  # 可直接使用的 zero-shot / few-shot 工单分类 Prompt
+│   ├── evals/ticket_classifier_holdout.jsonl # 与示例隔离的工单分类评测集
 │   └── llm-api-playground/         # LLM API 协议切换 Playground（零依赖 Python 服务端）
 │       └── server.py
 └── AGENTS.md                       # 教程与笔记维护规则
@@ -37,7 +43,7 @@ agent-tutorial/
 
 ## 如何使用 source 源码
 
-`source/` 下的示例都涉及**真实的 LLM API 调用**，因此会用到 API Key。Key 一律通过环境变量 / `.env` 注入，**不要硬编码进代码或提交到 git**。
+`source/` 中的部分示例会调用真实 LLM API，需要 API Key；流式与结构化输出 Demo 默认使用零依赖 mock 数据。任何真实 Key 都必须通过环境变量 / `.env` 注入，**不要硬编码进代码或提交到 git**。
 
 建议先把依赖装进独立的 Python 虚拟环境，避免污染系统 Python。
 
@@ -163,6 +169,53 @@ python -m unittest source/test_retry_tolerance_demo.py
 ---
 
 ### 4. LLM API 协议切换 Playground
+### 3. 结构化输出校验 Demo
+
+文件：`source/structured_output_demo.py`
+
+**作用**：演示模型输出从“可解析 JSON”到“可以安全进入业务流程”之间必须经过的四层校验：JSON 解析、Schema（字段/类型/枚举/未知字段）、业务规则、权限。默认 mock 数据覆盖合法结果、半截 JSON、非法枚举、额外字段、业务规则冲突和无权限用户。
+
+```bash
+cd source
+
+# 零依赖运行所有场景；“拒绝”是预期的安全结果
+python3 structured_output_demo.py
+
+# 单独观察 Schema 如何拒绝未知字段 is_admin
+python3 structured_output_demo.py --case schema-extra-field
+
+# 运行单元测试
+python3 -m unittest test_structured_output_demo.py -v
+```
+
+这个 Demo 不调用模型、网络、工具或数据库。它的目的是建立一个明确边界：JSON 合法或 strict 输出都不能替代业务与权限校验。
+
+---
+
+### 4. 现代状态 API Demo
+
+文件：source/stateful_api_demo.py
+
+**作用**：用内存 mock 对比两种多轮交互方式：客户端自管完整历史，或应用保存上一轮响应 ID、默认只发送新输入。Demo 还会模拟旧 ID 被删除，展示为什么应用仍要保存本地恢复记录。
+
+~~~bash
+cd source
+
+# 同时运行两种模式，并观察旧响应 ID 失效后的恢复
+python3 stateful_api_demo.py
+
+# 只观察正常的响应 ID 续接
+python3 stateful_api_demo.py --mode previous-response-id --no-simulate-loss
+
+# 运行单元测试
+python3 -m unittest test_stateful_api_demo.py -v
+~~~
+
+逐步解读：[source/stateful_api_demo.md](source/stateful_api_demo.md)。这个 Demo 不调用模型、网络、工具或数据库。
+
+---
+
+### 5. LLM API 协议切换 Playground
 
 文件：`source/llm-api-playground/server.py`
 

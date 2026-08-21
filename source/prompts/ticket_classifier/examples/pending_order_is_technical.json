@@ -1,0 +1,10 @@
+{
+  "id": "pending_order_is_technical",
+  "input": "银行卡已经扣款，但订单持续显示“处理中”。",
+  "expected_output": {
+    "category": "technical",
+    "reason": "订单状态未同步"
+  },
+  "why_this_example_exists": "区分“已经扣款但订单状态异常”的技术问题与退款、重复扣费等计费问题。",
+  "contains_real_customer_data": false
+}
