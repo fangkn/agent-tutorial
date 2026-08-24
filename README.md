@@ -5,6 +5,7 @@
 本仓库包含：
 
 - `agent-learning-plan.md`（含第 0 阶段汇总）、`01-标题.md` 至 `06-标题.md`、`00-01-标题.md` 至 `00-17-标题.md`、`01-01-标题.md` 至 `01-15-标题.md`、`02-01-标题.md` 至 `02-12-标题.md` 以及 Python 专题笔记 —— 适合 Obsidian/普通笔记阅读的学习计划、章节总览、小节笔记和基础语法笔记。
+- `agent-learning-resources.md` —— 统一记录文章、官方文档、课程、视频、论文和开源项目的学习状态、结论与下一步。
 - `source/` —— 可运行的源码示例，配合教程动手实践。
 - `AGENTS.md` —— 笔记维护规则。
 
@@ -15,6 +16,7 @@
 ```
 agent-tutorial/
 ├── agent-learning-plan.md           # 学习路线笔记
+├── agent-learning-resources.md      # 学习资料台账
 ├── 01-标题.md … 06-标题.md           # 章节 Markdown 笔记
 ├── 00-01-标题.md … 00-17-标题.md     # 第 0 章独立小节笔记
 ├── 01-01-标题.md … 01-15-标题.md     # 第 1 章独立小节笔记
